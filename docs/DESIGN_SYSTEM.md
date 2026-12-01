@@ -36,7 +36,7 @@ Motion gets no animation, or a fade for a transition.
 
 | Pattern | Use for | Component |
 |---|---|---|
-| Adjusting a numeric parameter | every slider of the adjustments inspector and the zoom: the system slider, filled from the neutral value | `ParameterSlider` |
+| Adjusting a numeric parameter | every slider of the adjustments inspector: the system slider, filled from the neutral value | `ParameterSlider` |
 | A parameter that can be switched off | grain, halation: the switch on the slider's row | `ParameterSlider` with `isOn` |
 | A value with a unit, or a direction that is not obvious | exposure in EV, temperature in K; warmer or cooler, yellower or bluer | `ParameterSlider` with `unit` and `ends` |
 | Controls another control governs | the details of a parameter that is switched off, the meter's controls while the meter is off: they stay in view, disabled, and one line says why (hidden only where a whole group has no sense) | `.governed(_:reason:)` on the group, which has each slider and pop-up read with the reason; the line is the `note` of the group's `InspectorSubheading` or of a `ParameterSlider`. No line where the switch is the row right above |
@@ -52,7 +52,7 @@ Motion gets no animation, or a fade for a transition.
 | Picking among photos | the strip of open photos | `ThumbnailCell` inside a `Button` |
 | Choosing a look by its picture | the recipes' tiles: the photo on screen developed with each recipe, its name under it | `ThumbnailCell` inside a `Button`, outlined for the recipe the photo has |
 | Actions on what is selected | the selected photos of the library | `FloatingBar`: it floats on glass over the content near its bottom edge while something is selected |
-| Controls floating over the photo | the crop's controls under the photo being cropped; the zoom, over the photo's bottom trailing corner | `GlassGroup` on the system's glass, with Cancel and Done as round glass buttons beside the crop's |
+| Controls floating over the photo | the crop's controls under the photo being cropped (the zoom is in the bar under the photo, ADR 0030) | `GlassGroup` on the system's glass, with Cancel and Done as round glass buttons beside the crop's |
 | A menu on the trailing side of the toolbar | the library's Filter and Sort | `WindowMenuButton`: the system's menu, opened under the button and moved to stay inside the window; no submenus |
 | Choosing from a bar near the bottom of the window | a recipe, a folder or a tag for the selected photos | `ChoiceListButton`: its list opens above it, inside the window, where a menu would open downward and leave it |
 | A pane that scrolls | the adjustments, the recipes' tiles, the library, its folders, the films and the papers | `.thinScrollBars()`: the thin bars that show while scrolling, as the photo viewer's |

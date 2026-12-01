@@ -53,12 +53,8 @@ public final class AppModel {
     /// How the viewer is showing the photo, as it last reported.
     private(set) var viewerZoom = ViewerZoom()
 
-    /// The scales the zoom slider covers, relative to actual pixels: 5% to 800%.
+    /// The scales the viewer goes down to and up to, relative to actual pixels: 5% to 800%.
     static let zoomScaleRange = 0.05 ... 8.0
-    /// The zoom slider works on the base 2 logarithm of the scale, so each step multiplies the
-    /// size by the same amount wherever the thumb is.
-    static let zoomLevelRange = log2(zoomScaleRange.lowerBound) ... log2(zoomScaleRange.upperBound)
-    static let zoomLevelStep = 0.1
 
     // MARK: Activity
 

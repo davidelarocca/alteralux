@@ -107,16 +107,16 @@ Deliberate departures from the rules above, with the reason.
   `ParameterSlider` has snapshots at 280 pt, the inspector's minimum width, with a long title too. The
   screenshots of the main window at Min and Default show the panes together, for review.
 - While a photo is developed and not cropped, `MaterialsBar` sits between the photo and the strip, about
-  40 points tall: the film's button, the lock and the paper's button, on its leading side. Where the
-  photo pane is narrow (580 pt at the window's Min with the inspector open) a button drops its caption,
-  then shortens the name (`ViewThatFits`). Its two lists open above their buttons inside the window
-  (see Presented UI).
+  40 points tall: the film's button, the lock and the paper's button on its leading side, the zoom on its
+  trailing side. Its two lists open above their buttons inside the window (see Presented UI).
 - While a photo is cropped, `CropControls` float over the bottom of the photo's surround, and the photo
   being cropped fits above them. Where the photo pane is too narrow for one row (the window's Min with
   the inspector open), the straightening takes a row of its own above the rest. Seen in the built app
   at 900 pt with the inspector, and at the default size; no layout test measures the floating
   controls.
-- The zoom floats on glass over the bottom trailing corner of the photo, with the strip shown or hidden
-  (about 390 pt wide). At the window's Min the photo pane is 580 pt wide with the inspector at its ideal
-  width, so it fits; it covers a corner of the photo, as the user chose. Seen in the built app at
-  900 pt with the inspector.
+- The zoom is at the trailing end of `MaterialsBar`, under the photo (ADR 0030): it no longer floats
+  over the photo, which the user found out of place and too large over the picture. Where the bar is
+  narrow, the film's and the paper's buttons drop their captions first, then the zoom drops its steps
+  out and in, then the names are shortened (`ViewThatFits` over the bar's three arrangements). Seen in the
+  built app at 900x600 with the inspector open: the captions and the steps left out, the paper's name
+  shortened ("Fujifilm Crystal Arc…"), fit, 100% and the scale whole, nothing clipped.

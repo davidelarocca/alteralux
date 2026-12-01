@@ -1,22 +1,19 @@
 import DesignSystem
 import SwiftUI
 
-/// The zoom: fit, 100%, and a slider between a small step out and a small step in, with the
-/// scale beside it. It floats on the system's glass over the bottom trailing corner of the
-/// photo, with the strip shown or hidden.
-///
-/// The slider's neutral point is the fitted photo: it fills from there, and a double-click or
-/// Delete goes back to it.
+/// The zoom, at the trailing end of the bar under the photo (ADR 0030): fit and 100% in the
+/// system's segmented control, a step out and a step in, and the scale between them. Where the
+/// bar is narrow the steps are left out: the View menu, a mouse's wheel and a trackpad still zoom.
 struct ZoomControls: View {
     @Environment(AppModel.self) private var model
+    /// Whether the steps out and in are left out, for a narrow bar.
+    var isCompact = false
 
-    /// Width of the slider, in points.
-    private static let sliderWidth: CGFloat = 130
     /// Room for "800%", so the controls do not move while the scale changes.
     private static let scaleWidth: CGFloat = 40
 
     var body: some View {
-        GlassGroup {
+        HStack(spacing: Spacing.s) {
             Picker("Zoom", selection: preset) {
                 Text("Fit").tag(ZoomPreset?.some(.fit))
                 Text("100%").tag(ZoomPreset?.some(.actualSize))
@@ -24,20 +21,19 @@ struct ZoomControls: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
-            step(.zoomOut, title: "Zoom Out", systemImage: "minus")
-            ParameterSlider(
-                "Zoom", value: level, in: AppModel.zoomLevelRange,
-                step: AppModel.zoomLevelStep, defaultValue: model.fitZoomLevel,
-            )
-            .labelsHidden()
-            .frame(width: Self.sliderWidth)
-            step(.zoomIn, title: "Zoom In", systemImage: "plus")
+            if !isCompact {
+                step(.zoomOut, title: "Zoom Out", systemImage: "minus")
+            }
             Text(model.viewerZoom.scale, format: .percent.precision(.fractionLength(0)))
                 .font(Typography.technical)
                 .foregroundStyle(.secondary)
-                .frame(width: Self.scaleWidth, alignment: .trailing)
+                .frame(width: Self.scaleWidth)
                 .accessibilityLabel("Zoom")
+            if !isCompact {
+                step(.zoomIn, title: "Zoom In", systemImage: "plus")
+            }
         }
+        .fixedSize()
         .disabled(!model.canZoom)
     }
 
@@ -63,13 +59,6 @@ struct ZoomControls: View {
                 case nil: break
                 }
             },
-        )
-    }
-
-    private var level: Binding<Double> {
-        Binding(
-            get: { model.zoomLevel },
-            set: { model.setZoomLevel($0) },
         )
     }
 }

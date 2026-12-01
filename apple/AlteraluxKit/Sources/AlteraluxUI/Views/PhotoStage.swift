@@ -91,16 +91,6 @@ struct PhotoStage: View {
                     .padding(Spacing.m)
             }
         }
-        // The zoom floats over the bottom trailing corner of the photo, on glass.
-        .overlay(alignment: .bottomTrailing) {
-            if !model.isCropping, displayedImage != nil {
-                GlassEffectContainer {
-                    ZoomControls()
-                }
-                .controlSize(.large)
-                .padding(Spacing.l)
-            }
-        }
     }
 }
 
