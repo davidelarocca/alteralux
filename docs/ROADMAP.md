@@ -177,6 +177,9 @@ pull request per step, or per part of a long one; a merged branch is deleted.
      the paper under the photo, and the recipes as tiles with a preview. Done, the first
      ([ADR 0027](adr/0027-the-inspector-has-a-basics-page-and-a-lab-page.md)): Basics holds the shot,
      Lab the film, the print and the scan, chosen with a segmented control that stays in view.
+     The halation stays with the lens in Basics (the user's word, again on 2026-12-01), and is
+     called Halation in Italian too: the user looked for it by that name and did not recognize
+     "Alone".
 3. **Immediate editing.** Measured on 2026-11-20 (see above). Done: the viewer no longer builds
    mipmaps for every frame; while the settings change the preview is rendered at 1024 px, then at the
    size the viewer needs; `PreviewBudgetTests` keeps a preview update under 50 ms at 1024 px and under

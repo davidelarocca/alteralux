@@ -2269,7 +2269,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alone"
+            "value" : "Halation"
           }
         }
       }
@@ -4050,7 +4050,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ampiezza dell'alone"
+            "value" : "Ampiezza dell'halation"
           }
         }
       }
@@ -5090,7 +5090,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alone e dispersione"
+            "value" : "Halation e dispersione"
           }
         }
       }
@@ -5100,7 +5100,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spenti con l'alone: la pellicola sparge la luce in un solo passaggio, quindi si ferma anche la dispersione."
+            "value" : "Spenti con l'halation: la pellicola sparge la luce in un solo passaggio, quindi si ferma anche la dispersione."
           }
         }
       }
