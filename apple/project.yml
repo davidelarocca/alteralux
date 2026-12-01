@@ -77,17 +77,17 @@ targets:
   # The copy of the app the UI tests launch (ADR 0031), built only for them. A bundle identifier
   # of its own gives it a container of its own: it never sees the user's library, recipes, edits
   # or preferences, and launching it never quits the user's app. It keeps nothing between
-  # launches (`TestCopy` in AlteraluxUI). Without Info.plist it offers no Finder entry and
-  # claims no kind of file, and without the Shortcuts action it adds nothing to Shortcuts: it
-  # stays out of the user's menus.
+  # launches (`TestCopy` in AlteraluxUI). Its own Info.plist claims photos and folders at the rank
+  # None and offers no Finder entry, and without the Shortcuts action it adds nothing to
+  # Shortcuts: it stays out of the user's menus.
   AlteraluxUnderTest:
     templates: [App]
     settings:
       base:
         PRODUCT_NAME: AlteraluxUnderTest
         PRODUCT_BUNDLE_IDENTIFIER: io.github.davidelarocca.alteralux.uitests
-        # Set, though empty: XcodeGen gives a target without it the Info.plist in its sources.
-        INFOPLIST_FILE: ""
+        # Not the app's: XcodeGen gives a target without one the Info.plist in its sources.
+        INFOPLIST_FILE: AlteraluxUnderTest/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: alteralux (UI tests)
         EXCLUDED_SOURCE_FILE_NAMES: DevelopPhotosIntent.swift
 

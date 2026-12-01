@@ -83,12 +83,23 @@ enum TestApp {
         app.typeKey(.escape, modifierFlags: [])
     }
 
-    /// Waits until an element whose label starts with `prefix` is on screen.
+    /// Waits until an element whose label starts with `prefix` is on screen, or a text that
+    /// starts with it: on macOS a text keeps its words in its value, and its label is empty.
     @discardableResult
     static func waitForElement(labelStartingWith prefix: String, in app: XCUIApplication, timeout: TimeInterval = 30) -> XCUIElement {
-        let element = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Nothing named \(prefix)… appeared.")
-        return element
+        let labelled = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+        let text = app.staticTexts.matching(NSPredicate(format: "value BEGINSWITH %@", prefix)).firstMatch
+        let deadline = Date.now.addingTimeInterval(timeout)
+        repeat {
+            if labelled.waitForExistence(timeout: 0.5) {
+                return labelled
+            }
+            if text.exists {
+                return text
+            }
+        } while Date.now < deadline
+        XCTFail("Nothing named \(prefix)… appeared.")
+        return labelled
     }
 }
 

@@ -24,9 +24,12 @@ their Mac only when they ask.
 
 - **A copy of the app, `AlteraluxUnderTest`**, is built from the app's own definition (an XcodeGen
   target template in `apple/project.yml`) with the bundle identifier
-  `io.github.davidelarocca.alteralux.uitests`: the system gives it a container of its own. It has no
-  Info.plist, so it offers no Finder entry and claims no kind of file, and it leaves out the Shortcuts
-  action: it adds nothing to the user's menus. Only the scheme's test action builds it.
+  `io.github.davidelarocca.alteralux.uitests`: the system gives it a container of its own. Its own
+  Info.plist (`apple/AlteraluxUnderTest/Info.plist`) has no Finder entry, and claims photos and
+  folders at the rank None: Launch Services hands a sandboxed caller's files only to an app that
+  claims their type, and with that rank the copy is never offered in the Finder's Open With menu
+  (checked on a Mac where it was built). It leaves out the Shortcuts action. It adds nothing to the
+  user's menus. Only the scheme's test action builds it.
 - **The copy keeps nothing between launches**: `TestCopy.freshModel()` gives it a model whose library,
   recipes, edits and undo steps live in a temporary folder of its container, emptied at launch, and
   clears its preferences, window frames included.
