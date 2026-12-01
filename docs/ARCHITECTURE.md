@@ -107,3 +107,4 @@ defaults, and unknown keys are errors.
 | [0024](adr/0024-the-dropper-makes-the-point-clicked-gray.md) | The dropper makes the point clicked gray | Proposed |
 | [0025](adr/0025-the-grid-shows-a-photo-as-it-was-developed.md) | The grid shows a photo as it was developed | Accepted |
 | [0026](adr/0026-photos-opened-on-their-own-are-remembered.md) | Photos opened on their own are remembered | Accepted |
+| [0027](adr/0027-the-inspector-has-a-basics-page-and-a-lab-page.md) | The inspector has a Basics page and a Lab page | Accepted |
