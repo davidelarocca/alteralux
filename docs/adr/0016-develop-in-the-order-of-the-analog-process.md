@@ -1,6 +1,6 @@
 # ADR-0016: The adjustments in the order of the analog process, and an exposure that brightens
 
-- Status: Accepted
+- Status: Accepted; the film is no longer the inspector's heading but chosen under the photo ([ADR 0030](0030-film-and-paper-under-the-photo-recipes-as-tiles.md))
 - Date: 2026-11-21
 
 ## Context

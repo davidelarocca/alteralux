@@ -121,35 +121,6 @@ extension WindowedTests {
     }
 
     @MainActor
-    struct HeadingButtonSnapshots {
-        private let source = "\(components)/HeadingButton.swift"
-        private let sizes = ["280x72"]
-
-        private func heading(_ title: String) -> some View {
-            HeadingButton(caption: Text("Film · color negative · ISO 400"), title: title) {}
-                .padding(Spacing.m)
-        }
-
-        @Test func shortTitle() {
-            #expect(Snapshot.verify("HeadingButton", sizes: sizes, state: "short", source: source) {
-                heading("Kodak Portra 400")
-            } == [])
-        }
-
-        @Test func longTitle() {
-            #expect(Snapshot.verify("HeadingButton", sizes: sizes, state: "long-text", source: source) {
-                heading("Kodak Double-X Negative Film 5222, with more to its name")
-            } == [])
-        }
-
-        @Test func rightToLeft() {
-            #expect(Snapshot.verify("HeadingButton", sizes: sizes, state: "short", locale: "ar", source: source) {
-                heading("Kodak Portra 400")
-            } == [])
-        }
-    }
-
-    @MainActor
     struct FilmEmblemSnapshots {
         private let source = "\(components)/FilmEmblem.swift"
         private let sizes = ["240x54"]

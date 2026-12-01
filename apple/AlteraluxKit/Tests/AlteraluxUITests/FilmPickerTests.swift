@@ -69,24 +69,25 @@ extension WindowedTests {
         }
     }
 
-    /// The film list grows with the pane it opens from, and keeps inside the window at its
-    /// smallest.
+    /// The film list grows into the room above the bar it opens from, and keeps inside the
+    /// window at its smallest.
     struct FilmPickerHeight {
-        @Test func smallestWithoutAPaneOrInASmallOne() {
-            #expect(FilmPicker.height(paneHeight: nil) == FilmPicker.size.height)
-            #expect(FilmPicker.height(paneHeight: 400) == FilmPicker.size.height)
+        @Test func smallestWithoutRoomOrWithLittle() {
+            #expect(FilmPicker.height(room: nil) == FilmPicker.size.height)
+            #expect(FilmPicker.height(room: 400) == FilmPicker.size.height)
         }
 
-        @Test func growsWithThePaneUpToItsTallest() {
-            let pane: CGFloat = 700
-            #expect(FilmPicker.height(paneHeight: pane) == pane - FilmPicker.paneReserve)
-            #expect(FilmPicker.height(paneHeight: 2000) == FilmPicker.maximumHeight)
+        @Test func growsIntoTheRoomUpToItsTallest() {
+            let room: CGFloat = 600
+            #expect(FilmPicker.height(room: room) == room - FilmPicker.roomReserve)
+            #expect(FilmPicker.height(room: 2000) == FilmPicker.maximumHeight)
         }
 
-        /// The window at its smallest (600 points of content) leaves the pane all of it.
+        /// The window at its smallest, 600 points tall, has the bar some 480 points under its
+        /// top edge with the strip shown: the list and its arrow fit above it.
         @Test func fitsTheSmallestWindow() {
-            let pane: CGFloat = 600
-            #expect(FilmPicker.height(paneHeight: pane) + FilmPicker.paneReserve <= pane)
+            let room: CGFloat = 480
+            #expect(FilmPicker.height(room: room) + FilmPicker.roomReserve <= room)
         }
     }
 }

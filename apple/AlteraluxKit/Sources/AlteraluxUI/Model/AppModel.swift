@@ -53,12 +53,8 @@ public final class AppModel {
     /// How the viewer is showing the photo, as it last reported.
     private(set) var viewerZoom = ViewerZoom()
 
-    /// The scales the zoom slider covers, relative to actual pixels: 5% to 800%.
+    /// The scales the viewer goes down to and up to, relative to actual pixels: 5% to 800%.
     static let zoomScaleRange = 0.05 ... 8.0
-    /// The zoom slider works on the base 2 logarithm of the scale, so each step multiplies the
-    /// size by the same amount wherever the thumb is.
-    static let zoomLevelRange = log2(zoomScaleRange.lowerBound) ... log2(zoomScaleRange.upperBound)
-    static let zoomLevelStep = 0.1
 
     // MARK: Activity
 
@@ -156,6 +152,10 @@ public final class AppModel {
     @ObservationIgnored private var starting: Task<Void, Never>?
     /// The adjustments copied from a photo, to paste on others.
     var copiedAdjustments: DevelopSettings?
+    /// The lock beside the paper under the photo, which keeps the paper when the film changes.
+    let paperLock: PaperLock
+    /// The recipe the recipes' window shows when it opens or comes forward, until it does.
+    var recipeToShow: Recipe.ID?
     /// The settings the last call of `settingsDidChange` has seen.
     private var seenSettings = DevelopSettings()
 
@@ -201,6 +201,7 @@ public final class AppModel {
         )
         workflowsDirectory = isApp ? URL.applicationSupportDirectory.appending(path: "Workflows") : beside.appending(path: "workflows")
         writableFolders = LibraryFolders(storeURL: Self.writableFoldersStore(isApp: isApp, beside: beside))
+        paperLock = PaperLock(preferences: isApp ? .standard : nil)
         history.restore = { [weak self] item, settings in self?.restore(settings, to: item) }
         history.report = { [weak self] error in self?.alertMessage = error.localizedDescription }
     }

@@ -159,12 +159,16 @@ open photos, the settings of the selected one and its preview.
   marks a photo and hides it; the discarded photos have a filter of their
   own, where they are taken back or emptied into the Trash. Discarding and
   moving are steps of the window's undo.
-- **Recipes.** `AppModel` holds the recipes. In the toolbar, while
-  developing, they are a menu (`RecipeMenu`): choosing a recipe gives it to
-  the photo on screen, as one step of undo kept at once; the look on screen
-  can be saved as a new one, in a sheet that asks its name and shows the
-  files it writes (`RecipeEditor`). Recipes are changed, duplicated and
-  deleted in their window (`RecipesWindow`). Developing photos with a
+- **Recipes.** `AppModel` holds the recipes. While developing, they are the
+  inspector's third page (`RecipesPage`, shown by the toolbar's Recipes
+  button): each a tile of the photo on screen developed with it, made and
+  kept as the library's developed thumbnails are; a click gives it to the
+  photo, as one step of undo kept at once, and the tile of the recipe the
+  photo has is outlined (`AppModel.hasLook(of:)`). The look on screen can be
+  saved as a new one, in a sheet that asks its name and shows the files it
+  writes (`RecipeEditor`). Recipes are changed, duplicated and deleted from a
+  tile's menu and in their window (`RecipesWindow`), through the same sheet
+  and question (`RecipeManagement`). Developing photos with a
   recipe writes its files and leaves their adjustments alone
   (`AppModel+RecipeFiles.swift`): from the library's selection, from the
   Finder and from Shortcuts (`AppModel+HandedOver.swift`). In the bar of the library's selection a list gives a recipe to

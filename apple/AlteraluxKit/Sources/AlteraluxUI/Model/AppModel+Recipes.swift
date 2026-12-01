@@ -84,6 +84,26 @@ extension AppModel {
         await loadRecipes()
     }
 
+    /// Shows a recipe in the recipes' window, once the window is open.
+    func show(_ recipe: Recipe) {
+        recipeToShow = recipe.id
+    }
+
+    // MARK: - The recipes' tiles
+
+    /// Whether the photo on screen has the look `recipe` gives: it received the recipe and its
+    /// look was not changed since, or it was made the same by hand.
+    func hasLook(of recipe: Recipe) -> Bool {
+        hasPhoto && recipe.applied(to: settings) == settings
+    }
+
+    /// What a tile of the recipes is made from: the photo on screen as `recipe` would develop it,
+    /// on its own white balance, lens correction and frame; `nil` with no photo on screen.
+    func tileRequest(for recipe: Recipe, maxDimension: Int) -> DevelopedThumbnails.Request? {
+        guard let selection else { return nil }
+        return .init(photo: selection.url, settings: recipe.applied(to: settings), maxDimension: maxDimension)
+    }
+
     // MARK: - Giving a look
 
     /// Gives a recipe to the photo on screen. One undo takes it back whole.

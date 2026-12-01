@@ -159,8 +159,9 @@ pull request per step, or per part of a long one; a merged branch is deleted.
    glass (`GlassGroup`): the shape of the frame, which opens its list upward inside the window,
    upright or lying down, turn, mirror, the straightening in degrees on one row and Reset, with
    Cancel and Done round beside them; on a narrow window the straightening takes a row of its
-   own. Controls in the toolbar were tried and turned down. The zoom floats on the same glass
-   over the photo's bottom trailing corner, and the library's selection bar is on glass too; the
+   own. Controls in the toolbar were tried and turned down. The zoom floated on the same glass
+   over the photo's bottom trailing corner until 2026-12-01, when it moved into the bar under the photo
+   (ADR 0030), and the library's selection bar is on glass too; the
    titles of the buttons on glass are white, dimmed only when disabled. The toolbar's Recipe
    button is its symbol alone; its menu opens inside the window and has no submenus: renaming
    and deleting moved to a sheet, Manage Recipes…. The inspector's pop-up buttons (paper, film
@@ -182,7 +183,15 @@ pull request per step, or per part of a long one; a merged branch is deleted.
      "Alone". Done, the second ([ADR 0029](adr/0029-each-group-shows-its-main-control.md)): each
      group shows its main control, with its switch where it can be turned off, and "N more
      controls…" opens the rest in place (`MoreControls`); the closed group sections are gone and
-     the halation is whole with the lens.
+     the halation is whole with the lens. Done, the third
+     ([ADR 0030](adr/0030-film-and-paper-under-the-photo-recipes-as-tiles.md)): the film and the paper
+     are two buttons in a bar under the photo, each opening its list above it, with a lock between them
+     that keeps the paper when the film changes ("None" in the papers' list scans the film directly);
+     the recipes are the inspector's third page, tiles of the photo on screen developed with each, the
+     one the photo has outlined, opened by the toolbar's Recipes button, which replaced the Recipe menu.
+     Asked the same day: the zoom no longer floats over the photo ("una bolla che sembra off con tutto il
+     resto e poi soverchia l'immagine"); it is at the trailing end of the same bar, with fit and 100%, a
+     step out and in and the scale, and without its slider (the wheel, a trackpad and the View menu zoom).
 3. **Immediate editing.** Measured on 2026-11-20 (see above). Done: the viewer no longer builds
    mipmaps for every frame; while the settings change the preview is rendered at 1024 px, then at the
    size the viewer needs; `PreviewBudgetTests` keeps a preview update under 50 ms at 1024 px and under
@@ -276,8 +285,8 @@ pull request per step, or per part of a long one; a merged branch is deleted.
 7. **Recipes** (the looks of earlier notes): save and apply, copy between photos, export several
    photos, adaptive to exposure and temperature. Done, the first part
    ([ADR 0009](adr/0009-recipes-are-looks-kept-by-the-app.md)): a recipe is a look under a name,
-   everything but the white balance, kept by the app; one Recipe menu, in the toolbar and in the bar
-   of the library's selection, gives a recipe to the photo on screen or to the selected photos (one
+   everything but the white balance, kept by the app; one Recipe menu, in the toolbar (the inspector's
+   Recipes page since 2026-12-01, ADR 0030) and in the bar of the library's selection, gives a recipe to the photo on screen or to the selected photos (one
    undo takes it back from all), saves the look on screen as a new recipe, renames and deletes;
    Copy Adjustments and Paste Adjustments in the Edit menu; the selected photos of the library are
    exported in one go, each with its own adjustments, at the original size or a smaller one, into a
@@ -350,7 +359,7 @@ pull request per step, or per part of a long one; a merged branch is deleted.
    denies a folder beside the originals otherwise). Shortcuts gets a "Develop Photos" action with the
    same workflows.
    Done, the first part ([ADR 0013](adr/0013-workflows-are-recipes-with-their-files.md)): the Recipes and
-   Workflows window (the Recipe menu and the Window menu), with the recipes in a list and, for the one
+   Workflows window (the Recipe menu, today the Recipes page, and the Window menu), with the recipes in a list and, for the one
    chosen, its film and paper, whether it adapts to each photo, Rename and Delete, and its workflows, each
    made and changed in a sheet with the export's own options and a destination (a folder of a given name
    beside the originals, or one folder chosen once); in the library, the selected photos are developed

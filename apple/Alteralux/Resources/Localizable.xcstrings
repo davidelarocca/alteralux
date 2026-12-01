@@ -11,16 +11,6 @@
         }
       }
     },
-    "%@ · ISO %@" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · ISO %@"
-          }
-        }
-      }
-    },
     "%@, discarded" : {
       "localizations" : {
         "it" : {
@@ -851,12 +841,12 @@
         }
       }
     },
-    "Basics: what any photo needs before the film. Lab: the film, the print and the scan." : {
+    "Basics: what any photo needs before the film. Lab: the film, the print and the scan. Recipes: looks saved to give to other photos." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Base: quello che serve a ogni foto prima della pellicola. Laboratorio: la pellicola, la stampa e la scansione."
+            "value" : "Base: quello che serve a ogni foto prima della pellicola. Laboratorio: la pellicola, la stampa e la scansione. Ricette: aspetti salvati da dare ad altre foto."
           }
         }
       }
@@ -961,6 +951,16 @@
         }
       }
     },
+    "Choose the paper, or none to scan the film directly" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli la carta, o nessuna per scansionare direttamente la pellicola"
+          }
+        }
+      }
+    },
     "Choose which photos of the folder are shown" : {
       "localizations" : {
         "it" : {
@@ -1047,6 +1047,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Negative colore"
+          }
+        }
+      }
+    },
+    "Color Papers" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carte a colori"
           }
         }
       }
@@ -1643,6 +1653,26 @@
         }
       }
     },
+    "Keep the Paper" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni la carta"
+          }
+        }
+      }
+    },
+    "Keep the paper when the film changes" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni la carta quando cambi pellicola"
+          }
+        }
+      }
+    },
     "Keep this frame" : {
       "localizations" : {
         "it" : {
@@ -1709,6 +1739,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gestisci ricette…"
+          }
+        }
+      }
+    },
+    "Motion Picture Prints" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pellicole da stampa per il cinema"
           }
         }
       }
@@ -1803,6 +1843,16 @@
         }
       }
     },
+    "None" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna"
+          }
+        }
+      }
+    },
     "None of the photos opened on their own has adjustments yet." : {
       "localizations" : {
         "it" : {
@@ -1829,6 +1879,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuno di questi file è una foto che alteralux può sviluppare."
+          }
+        }
+      }
+    },
+    "None: scan the film directly" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna: scansiona la pellicola"
           }
         }
       }
@@ -2159,46 +2219,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Simulazione della pellicola basata su [spektrafilm](https://github.com/andreavolpato/spektrafilm) di Andrea Volpato. Motore Rust: [spektrafilm-rs](https://github.com/turbasvin/spektrafilm-rs) di turbasvin. Profili degli obiettivi: l'archivio di [lensfun](https://lensfun.github.io), CC BY-SA 3.0. Software libero con licenza GNU GPL v3."
-          }
-        }
-      }
-    },
-    "Film · black and white" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pellicola · bianco e nero"
-          }
-        }
-      }
-    },
-    "Film · color negative" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pellicola · negativa colore"
-          }
-        }
-      }
-    },
-    "Film · motion picture" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pellicola · cinema"
-          }
-        }
-      }
-    },
-    "Film · slide" : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pellicola · diapositiva"
           }
         }
       }
@@ -3064,12 +3084,22 @@
         }
       }
     },
-    "Save the look of a photo as a recipe with the Recipe menu, while developing it." : {
+    "Save the look of a photo as a recipe on the Recipes page of the adjustments, while developing it." : {
       "localizations" : {
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salva l'aspetto di una foto come ricetta dal menu Ricetta, mentre la sviluppi."
+            "value" : "Salva l'aspetto di una foto come ricetta nella pagina Ricette delle regolazioni, mentre la sviluppi."
+          }
+        }
+      }
+    },
+    "Save the look of this photo as a recipe, to give it to other photos with a click." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva l'aspetto di questa foto come ricetta, per darlo ad altre foto con un clic."
           }
         }
       }
@@ -3150,6 +3180,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostra nel Finder"
+          }
+        }
+      }
+    },
+    "Show in Recipes" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra in Ricette"
           }
         }
       }
@@ -4691,16 +4731,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stampa a densità normale, come un laboratorio: l'esposizione dello scatto cambia allora il negativo, non la luminosità."
-          }
-        }
-      }
-    },
-    "The paper the negative is printed on: its contrast and its colors." : {
-      "localizations" : {
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La carta su cui si stampa il negativo: il suo contrasto e i suoi colori."
           }
         }
       }

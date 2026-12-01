@@ -77,13 +77,17 @@ struct MainScreen: View {
     }
 }
 
-/// The photo being developed, with the zoom floating over it and the strip of photos below it, and the
-/// adjustments in an inspector on the right.
+/// The photo being developed, with the zoom floating over it, its film and paper under it and the
+/// strip of photos below them, and the adjustments and the recipes in an inspector on the right.
 struct DevelopScreen: View {
     @Environment(AppModel.self) private var model
     /// A photo opens on its own, the whole window for it; the adjustments are a click away and
     /// stay open from one photo to the next once opened.
     @State private var showsInspector = false
+    /// The inspector's page on screen, and its page of adjustments last shown: kept between
+    /// launches.
+    @AppStorage("inspector.page") private var page = InspectorPage.basics
+    @AppStorage("inspector.adjustmentsPage") private var adjustmentsPage = InspectorPage.basics
     /// The strip of the photos under the photo, which the View menu hides for more room.
     @AppStorage(DevelopScreen.showsStripKey) private var showsStrip = true
     static let showsStripKey = "develop.showsStrip"
@@ -106,13 +110,17 @@ struct DevelopScreen: View {
                     return true
                 })
             // While a photo is cropped, its controls float over the bottom of the photo.
+            if !model.isCropping, model.hasPhoto {
+                Divider()
+                MaterialsBar()
+            }
             if !model.isCropping, !model.photos.isEmpty, showsStrip {
                 Divider()
                 FilmstripView()
             }
         }
         .inspector(isPresented: $showsInspector) {
-            InspectorView()
+            InspectorView(choice: inspector)
                 .inspectorColumnWidth(
                     min: InspectorWidth.minimum, ideal: InspectorWidth.ideal, max: InspectorWidth.maximum,
                 )
@@ -131,18 +139,31 @@ struct DevelopScreen: View {
         .navigationTitle(model.selection?.name ?? "alteralux")
         .navigationSubtitle(model.materialsSummary)
         .toolbar {
-            MainToolbar(model: model, showsInspector: $showsInspector)
+            MainToolbar(model: model, inspector: inspector)
         }
+    }
+
+    /// What the inspector shows, for the toolbar's buttons and the inspector's own pages.
+    private var inspector: Binding<InspectorChoice> {
+        Binding(
+            get: { InspectorChoice(isOpen: showsInspector, page: page, adjustmentsPage: adjustmentsPage) },
+            set: { choice in
+                showsInspector = choice.isOpen
+                page = choice.page
+                adjustmentsPage = choice.adjustmentsPage
+            },
+        )
     }
 }
 
 /// The toolbar while developing: on the leading side the way back to the library (or open, while
 /// no folder was added), then previous and next, beside the
 /// window's title (the photo's name over its film and paper); on the trailing side, in groups
-/// of their own, undo and redo; crop and compare; the recipes and export; the adjustments.
+/// of their own, undo and redo; crop and compare; the recipes and export; the adjustments. The
+/// recipes and the adjustments are the inspector's: each shows its pages, or closes it.
 private struct MainToolbar: ToolbarContent {
     @Bindable var model: AppModel
-    @Binding var showsInspector: Bool
+    @Binding var inspector: InspectorChoice
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
@@ -218,9 +239,11 @@ private struct MainToolbar: ToolbarContent {
         ToolbarSpacer(.fixed, placement: .primaryAction)
 
         ToolbarItemGroup(placement: .primaryAction) {
-            RecipeMenu(model: model, savesNew: true) { model.apply($0) }
-                .help("Give this photo a recipe, or save its look as one")
-                .disabled(!model.hasPhoto)
+            Toggle(isOn: Binding(get: { inspector.showsRecipes }, set: { inspector.showRecipes($0) })) {
+                Label("Recipes", systemImage: "camera.filters")
+            }
+            .help("Give this photo a recipe, or save its look as one")
+            .disabled(!model.hasPhoto)
 
             Button {
                 model.presentExport()
@@ -234,9 +257,7 @@ private struct MainToolbar: ToolbarContent {
         ToolbarSpacer(.fixed, placement: .primaryAction)
 
         ToolbarItem(placement: .primaryAction) {
-            Button {
-                showsInspector.toggle()
-            } label: {
+            Toggle(isOn: Binding(get: { inspector.showsAdjustments }, set: { inspector.showAdjustments($0) })) {
                 Label("Adjustments", systemImage: "slider.horizontal.3")
             }
             .help("Show or hide the adjustments")

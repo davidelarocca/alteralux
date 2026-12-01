@@ -132,6 +132,48 @@ struct RecipeTests {
         try await wait("nothing left to undo") { !model.canUndo }
     }
 
+    /// The tile of the recipe the photo has is outlined: given, the photo has the recipe's look;
+    /// its own white balance changed afterwards leaves it so, its look changed does not.
+    @Test func theTileOfTheRecipeThePhotoHasIsOutlined() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let model = fixture.model()
+        await model.addFolder(fixture.shoot)
+        model.develop(model.library.photos[0])
+        let recipe = Recipe(name: "Warm slide", from: warmSlide())
+        #expect(!model.hasLook(of: recipe))
+
+        model.apply(recipe)
+        #expect(model.hasLook(of: recipe))
+
+        model.settings.temperature = 5000
+        #expect(model.hasLook(of: recipe))
+
+        model.settings.exposureEV += 0.3
+        #expect(!model.hasLook(of: recipe))
+    }
+
+    /// A tile is the photo on screen as the recipe would develop it: on the photo's own white
+    /// balance, and without giving the photo the recipe.
+    @Test func aTileIsThePhotoAsTheRecipeWouldDevelopIt() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let model = fixture.model()
+        let recipe = Recipe(name: "Warm slide", from: warmSlide())
+        #expect(model.tileRequest(for: recipe, maxDimension: 320) == nil)
+
+        await model.addFolder(fixture.shoot)
+        let photo = model.library.photos[0]
+        model.develop(photo)
+        model.settings.temperature = 6500
+
+        let request = try #require(model.tileRequest(for: recipe, maxDimension: 320))
+        #expect(request.photo == photo && request.maxDimension == 320)
+        #expect(request.settings.filmID == "fujifilm_velvia_100" && request.settings.exposureEV == 0.7)
+        #expect(request.settings.temperature == 6500)
+        #expect(model.settings.filmID == DevelopSettings().filmID)
+    }
+
     /// A photo of the strip that is not on screen shows the look it is given from the library at
     /// once, not the one it had when it was last seen.
     @Test func aPhotoOfTheStripNotOnScreenShowsTheLookItIsGiven() async throws {
