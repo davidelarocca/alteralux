@@ -209,7 +209,10 @@ pull request per step, or per part of a long one; a merged branch is deleted.
    toolbar. Still open:
    - A sidecar beside the photo, for services that drop extended attributes: possible only inside
      folders the user adds, so with the library.
-   - Undo steps are not kept between launches.
+   - Done on 2026-12-01, asked by the user: a photo's steps of undo are kept between launches, the
+     last 50, in the app's folder; opened again, the photo is undone through them while it is as
+     they left it ([ADR 0028](adr/0028-a-photos-undo-steps-are-kept-between-launches.md)). What
+     was done to the library (discard, move, a recipe on a selection) is undone in the launch only.
    - Done on 2026-11-24: what is saved says which film model it was made with (the upstream
      engine's version, `FilmModel`), beside a photo's adjustments and in a recipe, so a look made
      before an engine update can be told apart. Nothing reads it yet, and nothing is said to the

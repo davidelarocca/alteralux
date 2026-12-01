@@ -55,14 +55,14 @@ enum ThumbnailFiles {
         return "\(path)|\(dateBits)|\(fileSize)"
     }
 
-    /// Keeps the thumbnails in `directory` under `limit` bytes, removing the ones written longest
-    /// ago. Synchronous: call it off the main thread.
-    static func prune(_ directory: URL, toAtMost limit: Int64) {
+    /// Keeps the files of `kind` (an extension) in `directory` under `limit` bytes, removing the
+    /// ones written longest ago. Synchronous: call it off the main thread.
+    static func prune(_ directory: URL, toAtMost limit: Int64, kind: String = "jpg") {
         let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey]
         guard let files = try? FileManager.default.contentsOfDirectory(
             at: directory, includingPropertiesForKeys: Array(keys),
         ) else { return }
-        var thumbnails = files.filter { $0.pathExtension == "jpg" }.map { file in
+        var thumbnails = files.filter { $0.pathExtension == kind }.map { file in
             let values = try? file.resourceValues(forKeys: keys)
             return (file: file, size: Int64(values?.fileSize ?? 0), date: values?.contentModificationDate ?? .distantPast)
         }
