@@ -1,0 +1,17 @@
+{
+  "appearance": "light",
+  "captured": "2026-12-01T11:31:09Z",
+  "contractSize": "320x160",
+  "locale": "",
+  "os": "27.2",
+  "osBuild": "Version 27.2.1 (Build 26B131)",
+  "platform": "macos",
+  "scale": 2,
+  "screen": "MoreControls",
+  "size": "320x160",
+  "source": "apple/DesignSystem/Sources/DesignSystem/Components/MoreControls.swift",
+  "state": "closed",
+  "test": "apple/AlteraluxKit/Tests/AlteraluxUITests/InspectorSnapshotTests.swift",
+  "approved": "2026-12-01T13:23:06Z",
+  "approvedFrom": "missing"
+}
