@@ -17,6 +17,7 @@ RAW / TIFF / EXR ─► Core Image ─► scene-linear RGB ─► Rust engine �
 | AlteraluxEngine | `apple/AlteraluxKit/Sources/AlteraluxEngine/` | Generated UniFFI bindings and the engine XCFramework | nothing |
 | Engine bridge | `engine/crates/alteralux-ffi/` | Rust API exposed to Swift | the upstream engine |
 | Upstream engine | `engine/vendor/spektrafilm-rs/` | The film simulation (git submodule, never patched here) | nothing of ours |
+| UI tests | `apple/AlteraluxAppUITests/` | XCUITest of a copy of the app, `AlteraluxUnderTest`, with its own identity and data ([ADR 0031](adr/0031-ui-tests-drive-a-copy-of-the-app.md)) | nothing: they launch the copy |
 
 The dependencies between the Swift targets are enforced by `docs/architecture-contracts.json`.
 
@@ -111,3 +112,4 @@ defaults, and unknown keys are errors.
 | [0028](adr/0028-a-photos-undo-steps-are-kept-between-launches.md) | A photo's undo steps are kept between launches | Accepted |
 | [0029](adr/0029-each-group-shows-its-main-control.md) | Each group shows its main control, the rest opens in place | Accepted |
 | [0030](adr/0030-film-and-paper-under-the-photo-recipes-as-tiles.md) | The film and the paper are chosen under the photo, and the recipes are tiles | Accepted |
+| [0031](adr/0031-ui-tests-drive-a-copy-of-the-app.md) | UI tests drive a copy of the app with an identity of its own | Accepted |

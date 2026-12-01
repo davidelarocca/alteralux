@@ -27,7 +27,11 @@ RESULTS=".build/swift-harness/results"
 LINT_BASELINE=""
 # Set to 1 once the scheme has a test target (UI tests): full mode then runs xcodebuild test.
 # Until then the scheme is built in both modes, and the packages carry the tests.
-SCHEME_HAS_TESTS=""
+SCHEME_HAS_TESTS="1"
+# The scheme's tests are UI tests (ADR 0031): they launch a copy of the app and take the screen
+# for a few minutes, so on a Mac they run only when asked, VERIFY_UI_TESTS=1 scripts/verify.sh full;
+# CI runs them always. Otherwise full mode builds them without running them.
+UI_TESTS_RUN="${VERIFY_UI_TESTS:-${CI:+1}}"
 # ---------------------------------------------------------
 
 case "$MODE" in
@@ -207,7 +211,14 @@ if [ -n "$SCHEME" ]; then
     fail=1
   else
     action="build"
-    [ "$MODE" = "full" ] && [ -n "$SCHEME_HAS_TESTS" ] && action="test"
+    if [ "$MODE" = "full" ] && [ -n "$SCHEME_HAS_TESTS" ]; then
+      if [ "$UI_TESTS_RUN" = 1 ]; then
+        action="test"
+      else
+        action="build-for-testing"
+        skipped="$skipped ui-tests(built, not run: VERIFY_UI_TESTS=1 runs them)"
+      fi
+    fi
     for platform in "${PLATFORMS[@]}"; do
       step "xcodebuild $action ($SCHEME, $platform)"
       ran=$((ran + 1))

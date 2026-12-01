@@ -396,6 +396,18 @@ pull request per step, or per part of a long one; a merged branch is deleted.
    (`AccessibilityAudit`, `LayoutAudit`, `FocusOrder`) that makes the checks of step 1 permanent, then
    `SCHEME_HAS_TESTS=1` in `scripts/verify.sh`; pane measurements for `docs/LAYOUT_CONTRACT.md`;
    `/swift-harness:product-map` and `/swift-harness:audit`.
+   Started on 2026-12-01 ([ADR 0031](adr/0031-ui-tests-drive-a-copy-of-the-app.md)), with the user's
+   choice that the UI tests run on CI at every change and on their Mac only when they ask: a UI test
+   target, `AlteraluxAppUITests`, drives a copy of the app with an identity and data of its own
+   (`AlteraluxUnderTest`), which starts empty at each launch and never sees the user's library; the
+   user's app launched by a test quits at once (checked on the built app). It audits each main screen for
+   accessibility, and for layout at the window's smallest size in English and Italian, which measures
+   the main window's panes together; it keeps two defects of step 1 fixed: several photos opened at
+   once, and the menu commands with nothing to act on. `scripts/verify.sh full` runs it on CI and only
+   builds it on a Mac (`VERIFY_UI_TESTS=1` runs it). Still open: the findings of its first run on CI,
+   the expected Tab orders (measured there first: Keyboard navigation is off on the user's Mac, and it
+   stays so), and the two commands the user runs, `/swift-harness:product-map` and
+   `/swift-harness:audit`.
 12. **Version 1.0**: the icon, the notarized release.
 
 ### Before step 8: the design, as the user sees it in the running app

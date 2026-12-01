@@ -24,8 +24,10 @@ packages:
   DesignSystem:
     path: DesignSystem
 
-targets:
-  Alteralux:
+# The app is built twice from this one definition: as itself, and as the copy the UI tests
+# launch (ADR 0031). The targets below add only what tells the two apart.
+targetTemplates:
+  App:
     type: application
     platform: macOS
     sources:
@@ -55,13 +57,94 @@ targets:
       Release: Alteralux/Signing.xcconfig
     settings:
       base:
-        PRODUCT_NAME: Alteralux
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.davidelarocca.alteralux
-        # Document types live in Info.plist; everything else is generated.
-        INFOPLIST_FILE: Alteralux/Info.plist
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: alteralux
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.photography
         INFOPLIST_KEY_NSHumanReadableCopyright: "Free software under the GNU GPL v3. Film modeling powered by spektrafilm."
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SWIFT_EMIT_LOC_STRINGS: YES
+
+targets:
+  Alteralux:
+    templates: [App]
+    settings:
+      base:
+        PRODUCT_NAME: Alteralux
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.davidelarocca.alteralux
+        # Document types live in Info.plist; everything else is generated.
+        INFOPLIST_FILE: Alteralux/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: alteralux
+
+  # The copy of the app the UI tests launch (ADR 0031), built only for them. A bundle identifier
+  # of its own gives it a container of its own: it never sees the user's library, recipes, edits
+  # or preferences, and launching it never quits the user's app. It keeps nothing between
+  # launches (`TestCopy` in AlteraluxUI). Without Info.plist it offers no Finder entry and
+  # claims no kind of file, and without the Shortcuts action it adds nothing to Shortcuts: it
+  # stays out of the user's menus.
+  AlteraluxUnderTest:
+    templates: [App]
+    settings:
+      base:
+        PRODUCT_NAME: AlteraluxUnderTest
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.davidelarocca.alteralux.uitests
+        # Set, though empty: XcodeGen gives a target without it the Info.plist in its sources.
+        INFOPLIST_FILE: ""
+        INFOPLIST_KEY_CFBundleDisplayName: alteralux (UI tests)
+        EXCLUDED_SOURCE_FILE_NAMES: DevelopPhotosIntent.swift
+
+  # UI tests (XCUITest), run on the copy above: each main screen audited for accessibility,
+  # layout at the window's minimum size and keyboard focus, and the defects found by driving the
+  # app kept fixed. They take the screen while they run: CI runs them, a Mac only when asked
+  # (VERIFY_UI_TESTS=1 scripts/verify.sh full).
+  AlteraluxAppUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: AlteraluxAppUITests
+        excludes:
+          - "Fixtures/**"
+      # Test pictures, handed to the copy of the app from the build products: written at run
+      # time, they would sit in the sandboxed test runner's container, which the app should not
+      # have to read. Copied as a folder to Contents/Resources/Test Pictures.
+      - path: "AlteraluxAppUITests/Fixtures/Test Pictures"
+        type: folder
+        buildPhase: resources
+      # A RAW photo of a gray card, shared with the package tests.
+      - path: AlteraluxKit/Tests/Fixtures/gray-card.dng
+        buildPhase: resources
+    dependencies:
+      - target: AlteraluxUnderTest
+    settings:
+      base:
+        TEST_TARGET_NAME: AlteraluxUnderTest
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.davidelarocca.alteralux.uitests.runner
+        GENERATE_INFOPLIST_FILE: YES
+        # Signed to run locally, as the app: no developer account is needed.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+
+schemes:
+  # The scheme scripts/verify.sh and CI build. Building it builds the app alone; its tests are
+  # the UI tests, with the copy of the app they launch.
+  Alteralux:
+    build:
+      targets:
+        Alteralux: all
+        AlteraluxUnderTest: [test]
+        AlteraluxAppUITests: [test]
+    run:
+      config: Debug
+      executable: Alteralux
+    test:
+      config: Debug
+      targets:
+        - AlteraluxAppUITests
+      # No pictures of the screen: on a Mac in use they would hold whatever else is on it.
+      captureScreenshotsAutomatically: false
+    profile:
+      config: Release
+      executable: Alteralux
+    analyze:
+      config: Debug
+    archive:
+      config: Release

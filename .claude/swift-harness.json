@@ -32,5 +32,10 @@
   },
   "porting": {
     "direction": "ios-planned"
+  },
+  "uiTests": {
+    "isolation": [
+      "-AlteraluxUITests"
+    ]
   }
 }

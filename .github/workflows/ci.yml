@@ -98,11 +98,27 @@ jobs:
           swiftlint version && swiftformat --version
       - name: Build the engine and generate the Xcode project
         run: scripts/bootstrap.sh
+      # The UI tests drive a copy of the app (ADR 0031). They need Automation Mode without a
+      # password, and Keyboard navigation on, so that Tab reaches buttons and toggles as it does
+      # for a user who turned it on: with it off, the focus order tests are skipped.
+      - name: Prepare the Mac for the UI tests
+        run: |
+          sudo automationmodetool enable-automationmode-without-authentication
+          defaults write -g AppleKeyboardUIMode -int 2
       # The project's own verification, the same command a developer runs
       # before merging: tests of the Swift packages, a build of the app and
-      # SwiftLint in strict mode.
+      # SwiftLint in strict mode. On CI it also runs the UI tests.
       - name: Verify (scripts/verify.sh full)
         run: scripts/verify.sh full
+      # What the UI tests saw when they failed, to read with xcresulttool or Xcode: no pictures of
+      # the screen are kept (the scheme turns them off).
+      - name: Upload the results of the UI tests that failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-test-results
+          path: .build/swift-harness/results
+          if-no-files-found: ignore
       # The images a failing snapshot drew, with their diff and reason, for a look without
       # running the tests again. Before the summary: a rerun that passes removes them.
       - name: Upload the snapshots that failed

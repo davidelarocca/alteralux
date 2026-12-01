@@ -107,6 +107,19 @@ copied from the swift-harness templates (`LayoutContract.swift`,
 
 These suites are nested in `WindowedTests`, which runs them one at a time.
 
+### The UI tests (`apple/AlteraluxAppUITests`)
+
+XCUITest of the running app, on a copy of it with an identity and data of its own
+(`AlteraluxUnderTest`, [ADR 0031](adr/0031-ui-tests-drive-a-copy-of-the-app.md)): it never sees the
+user's library and starts empty at each launch. `TestApp` launches it and hands it, as the Finder
+does, the test pictures of its resources (`Fixtures/Test Pictures`, drawn for the tests, and the gray
+card's RAW of the package tests). With the helpers copied from the swift-harness templates
+(`AccessibilityAudit.swift`, `LayoutAudit.swift`, `FocusOrder.swift`, kept as shipped), each main screen
+(the window with nothing open, the library, a photo with each page of the inspector, the export sheet,
+the Recipes window) is audited for accessibility, and for layout at the window's smallest size in
+English and Italian; the menu commands are checked on and off. CI runs them; a Mac runs them only when
+asked (`VERIFY_UI_TESTS=1 scripts/verify.sh full`), since they take the screen.
+
 ### `DesignSystem` (Swift package)
 
 Tokens (`Spacing`, `Radius`, `Typography`, `Motion`, semantic colors) and the

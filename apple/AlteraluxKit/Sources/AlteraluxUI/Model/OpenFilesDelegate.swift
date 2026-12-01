@@ -22,9 +22,14 @@ public final class OpenFilesDelegate: NSObject, NSApplicationDelegate {
     /// The latest photos sent to "Develop with alteralux…", being developed.
     private(set) var finderRequest: Task<Void, Never>?
 
-    /// The app's delegate, with the app's model, which the Shortcuts action uses too.
+    /// The app's delegate, with the app's model, which the Shortcuts action uses too. The copy
+    /// of the app the UI tests launch gets a model on an empty slate (`TestCopy`).
     override public init() {
-        let model = AppModel()
+        let model = switch TestCopy.current {
+        case .app: AppModel()
+        case .testCopy: TestCopy.freshModel()
+        case .refused: TestCopy.refuse()
+        }
         self.model = model
         super.init()
         AppDependencyManager.shared.add(dependency: model)
