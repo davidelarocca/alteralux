@@ -3,14 +3,42 @@ import AlteraluxKit
 import DesignSystem
 import SwiftUI
 
-/// The adjustments, in a form of the system's controls, in the order of the analog process
-/// (ADR 0016): the film's name as the heading, then the shot (the photo as the camera took it,
-/// set right before the film sees it), the film, the print and the scan. A collapsed section shows
-/// its values.
+/// The pages of the inspector (ADR 0027): what a photographer sets on any photo, and the lab that
+/// develops it on film. Each holds parts of the adjustments, one section each, in the order of the
+/// analog process (ADR 0016).
+enum InspectorPage: String, CaseIterable {
+    /// The photo as the camera took it, set right before the film sees it.
+    case basics
+    /// The film, the print and the scan.
+    case lab
+
+    /// The parts of the adjustments the page shows, in their order.
+    var parts: [DevelopPart] {
+        switch self {
+        case .basics: [.shot]
+        case .lab: [.film, .print, .scan]
+        }
+    }
+
+    /// The page's name on the control that chooses it.
+    var title: LocalizedStringKey {
+        switch self {
+        case .basics: "Basics"
+        case .lab: "Lab"
+        }
+    }
+}
+
+/// The adjustments, in a form of the system's controls, on two pages chosen at the top (ADR 0027):
+/// the basics (the shot: exposure, highlights and shadows, white balance, lens) and the lab (the
+/// film, the print and the scan). The film's name is the heading of both. A collapsed section
+/// shows its values.
 struct InspectorView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.locale) private var locale
 
+    /// The page on screen, kept between launches.
+    @AppStorage("inspector.page") private var page = InspectorPage.basics
     @AppStorage("inspector.shot.isExpanded") private var showsShot = true
     @AppStorage("inspector.film.isExpanded") private var showsFilm = true
     @AppStorage("inspector.print.isExpanded") private var showsPrint = true
@@ -19,13 +47,51 @@ struct InspectorView: View {
     @State private var height: CGFloat?
 
     var body: some View {
-        @Bindable var model = model
-        let summary = InspectorSummary(
+        VStack(spacing: 0) {
+            // Above the form, so it stays in view while the page scrolls.
+            Picker("Adjustments", selection: $page) {
+                ForEach(InspectorPage.allCases, id: \.self) { page in
+                    Text(page.title).tag(page)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .padding(.vertical, Spacing.s)
+            .help("Basics: what any photo needs before the film. Lab: the film, the print and the scan.")
+            Form {
+                FilmHeading(paneHeight: height)
+                ForEach(page.parts, id: \.self) { part in
+                    section(part)
+                }
+                Section {
+                    Button("Reset Adjustments") { model.resetAdjustments() }
+                }
+            }
+            .formStyle(.grouped)
+            // Thin scroll bars, as the photo's: wide ones would stay with a mouse.
+            .thinScrollBars()
+            // The same margin on both sides, wide enough for the scroll bar when the system always
+            // shows it: the controls keep clear of it and the form stays centered without it.
+            .contentMargins(.horizontal, Spacing.s, for: .scrollContent)
+            .disabled(model.films.isEmpty)
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
+        }
+    }
+
+    /// The values of the sections, for their titles while they are collapsed.
+    private var summary: InspectorSummary {
+        InspectorSummary(
             settings: model.settings, locale: locale, blackAndWhitePrint: model.selectedPaper?.isBlackAndWhite == true,
         )
+    }
 
-        Form {
-            FilmHeading(paneHeight: height)
+    /// The section of one part of the adjustments, with its closed groups of details under it.
+    @ViewBuilder
+    private func section(_ part: DevelopPart) -> some View {
+        @Bindable var model = model
+        switch part {
+        case .shot:
             InspectorSection(
                 "Shot", isExpanded: $showsShot, summary: summary.shot(whiteBalance: shownWhiteBalance),
                 isModified: model.isModified(.shot), reset: model.resetter(.shot),
@@ -38,6 +104,7 @@ struct InspectorView: View {
             if showsShot {
                 ShotDetails(settings: $model.settings)
             }
+        case .film:
             InspectorSection(
                 "Film", isExpanded: $showsFilm, summary: summary.film(formatName: formatName),
                 isModified: model.isModified(.film), reset: model.resetter(.film),
@@ -47,6 +114,7 @@ struct InspectorView: View {
             if showsFilm {
                 FilmDetails(settings: $model.settings)
             }
+        case .print:
             InspectorSection(
                 "Print", isExpanded: $showsPrint, summary: summary.print,
                 isModified: model.isModified(.print), reset: model.resetter(.print),
@@ -59,6 +127,7 @@ struct InspectorView: View {
             if showsPrint, !model.settings.scanFilm {
                 PrintDetails(settings: $model.settings)
             }
+        case .scan:
             InspectorSection(
                 "Scan", isExpanded: $showsScan, summary: summary.scan,
                 isModified: model.isModified(.scan), reset: model.resetter(.scan),
@@ -72,18 +141,7 @@ struct InspectorView: View {
             if showsScan {
                 ScanDetails(settings: $model.settings)
             }
-            Section {
-                Button("Reset Adjustments") { model.resetAdjustments() }
-            }
         }
-        .formStyle(.grouped)
-        // Thin scroll bars, as the photo's: wide ones would stay with a mouse.
-        .thinScrollBars()
-        // The same margin on both sides, wide enough for the scroll bar when the system always
-        // shows it: the controls keep clear of it and the form stays centered without it.
-        .contentMargins(.horizontal, Spacing.s, for: .scrollContent)
-        .disabled(model.films.isEmpty)
-        .onGeometryChange(for: CGFloat.self, of: \.size.height) { height = $0 }
     }
 
     /// The white balance the shot section's summary shows: `nil` when it cannot be chosen.
