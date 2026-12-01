@@ -821,6 +821,26 @@
         }
       }
     },
+    "Basics" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base"
+          }
+        }
+      }
+    },
+    "Basics: what any photo needs before the film. Lab: the film, the print and the scan." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base: quello che serve a ogni foto prima della pellicola. Laboratorio: la pellicola, la stampa e la scansione."
+          }
+        }
+      }
+    },
     "Beside the originals" : {
       "localizations" : {
         "it" : {
@@ -1593,6 +1613,16 @@
         }
       }
     },
+    "Lab" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laboratorio"
+          }
+        }
+      }
+    },
     "Leave the frame as it was" : {
       "localizations" : {
         "it" : {
@@ -2239,7 +2269,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alone"
+            "value" : "Halation"
           }
         }
       }
@@ -4020,7 +4050,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ampiezza dell'alone"
+            "value" : "Ampiezza dell'halation"
           }
         }
       }
@@ -5060,7 +5090,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alone e dispersione"
+            "value" : "Halation e dispersione"
           }
         }
       }
@@ -5070,7 +5100,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spenti con l'alone: la pellicola sparge la luce in un solo passaggio, quindi si ferma anche la dispersione."
+            "value" : "Spenti con l'halation: la pellicola sparge la luce in un solo passaggio, quindi si ferma anche la dispersione."
           }
         }
       }
