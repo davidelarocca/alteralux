@@ -41,6 +41,16 @@
         }
       }
     },
+    "%lld more controls…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri %lld controlli…"
+          }
+        }
+      }
+    },
     "%lld of %lld" : {
       "localizations" : {
         "it" : {
@@ -427,6 +437,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "1 more control…" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro controllo…"
           }
         }
       }
@@ -1503,6 +1523,16 @@
         }
       }
     },
+    "Fewer controls" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meno controlli"
+          }
+        }
+      }
+    },
     "File name" : {
       "localizations" : {
         "it" : {
@@ -1549,6 +1579,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nome della cartella"
+          }
+        }
+      }
+    },
+    "Folds these controls away again" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiude questi controlli"
           }
         }
       }
@@ -1789,6 +1829,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nessuno di questi file è una foto che alteralux può sviluppare."
+          }
+        }
+      }
+    },
+    "Off: raise Pre-flash to color it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spenta: alza la preesposizione per colorarla."
+          }
+        }
+      }
+    },
+    "Off: switch Grain on to shape it." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spenta: accendi la grana per regolarla."
+          }
+        }
+      }
+    },
+    "Off: switch Paper contrast on to rebuild the paper's curves." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spente: accendi Contrasto della carta per ricostruire le curve della carta."
           }
         }
       }
@@ -3114,6 +3184,16 @@
         }
       }
     },
+    "Shows the other controls of this group here" : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra qui gli altri controlli di questo gruppo"
+          }
+        }
+      }
+    },
     "Size" : {
       "localizations" : {
         "it" : {
@@ -3401,6 +3481,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’aspetto resta com’è stato salvato: il nome e i file si possono cambiare."
+          }
+        }
+      }
+    },
+    "The paper's contrast, as a harder or softer grade would give. Its switch rebuilds the paper's curves from its model so they can be changed." : {
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il contrasto della carta, come lo darebbe una gradazione più dura o più morbida. Il suo interruttore ricostruisce le curve della carta dal suo modello, così si possono cambiare."
           }
         }
       }

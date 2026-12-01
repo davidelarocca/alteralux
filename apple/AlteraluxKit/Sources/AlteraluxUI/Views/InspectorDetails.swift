@@ -2,45 +2,30 @@ import AlteraluxKit
 import DesignSystem
 import SwiftUI
 
-// The controls of spektrafilm beyond the ones in view (ADR 0018), each kind in a group of its own
-// that starts closed, as spektrafilm's own interface keeps them. Every slider starts from, and
-// goes back to, the engine's default.
+// The controls of spektrafilm beyond the ones in view, each group's past its main control (ADR
+// 0029): they open in place under it, behind "N more controls…", as Negs has them. Every slider
+// starts from, and goes back to, the engine's default.
 
-/// A group of detail controls, in a collapsible section of its own right under the section it
-/// belongs to, closed until the user opens it and then as the user left it. A disclosure group
-/// inside a collapsible section of a form does not open on macOS (see docs/PITFALLS.md).
-struct DetailGroup<Content: View>: View {
+/// The other controls of a group, past its main one, opened in place (`MoreControls`); open or
+/// folded as the user left it.
+struct GroupMore<Content: View>: View {
     @AppStorage private var isExpanded: Bool
-    private let title: LocalizedStringKey
+    private let count: Int
     private let content: Content
 
-    /// - Parameter key: the group, for its open or closed state to be kept apart.
-    init(_ key: String, title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
-        _isExpanded = AppStorage(wrappedValue: false, "inspector.group.\(key).isExpanded")
-        self.title = title
+    /// - Parameters:
+    ///   - key: the group, for whether it is open to be kept apart.
+    ///   - count: how many controls `content` holds.
+    init(_ key: String, count: Int, @ViewBuilder content: () -> Content) {
+        _isExpanded = AppStorage(wrappedValue: false, "inspector.more.\(key)")
+        self.count = count
         self.content = content()
     }
 
     var body: some View {
-        InspectorSection(title, isExpanded: $isExpanded) {
+        MoreControls(count: count, isExpanded: $isExpanded) {
             content
         }
-    }
-}
-
-/// A line at the top of a group that says why its controls are disabled.
-private struct GroupNote: View {
-    let text: LocalizedStringKey
-
-    init(_ text: LocalizedStringKey) {
-        self.text = text
-    }
-
-    var body: some View {
-        Text(text)
-            .font(Typography.caption)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -49,46 +34,47 @@ private func whole(_ value: Binding<Int>) -> Binding<Double> {
     Binding(get: { Double(value.wrappedValue) }, set: { value.wrappedValue = Int($0.rounded()) })
 }
 
-/// The shot's groups: the meter, the lens's blur with the diffusion filter, and what Apple's RAW
-/// decoder offers for the photo's camera.
-struct ShotDetails: View {
+/// What Apple's RAW decoder offers for the photo's camera, under a title of its own at the end of
+/// the shot: highlight recovery and noise reduction in view, the color noise and the moiré past them.
+struct RawDevelopmentGroup: View {
     @Environment(AppModel.self) private var model
-    @Binding var settings: DevelopSettings
+
+    /// Whether the decoder offers any of its controls for the photo's camera.
+    private static func offersAnything(_ defaults: RawDecodingDefaults) -> Bool {
+        RawDevelopmentControls.offersMainControls(defaults) || RawDevelopmentControls.offersMoreControls(defaults)
+    }
 
     var body: some View {
         @Bindable var model = model
-        DetailGroup("meter", title: "Meter") {
-            MeterDetails(settings: $settings)
-        }
-        DetailGroup("lens", title: "Lens blur and diffusion filter") {
-            ParameterSlider("Lens blur", value: $settings.lensBlur, in: 0 ... 100, step: 1, fractionDigits: 0, unit: "µm")
-                .help("Blurs the image on the film, as a soft or vintage lens would. 0 is a sharp lens.")
-            DiffusionControls(filter: $settings.diffusionFilter)
-            DiffusionDetails(filter: $settings.diffusionFilter)
-        }
-        if let defaults = model.rawDefaults, RawDevelopmentControls.offersMainControls(defaults) || RawDevelopmentControls.offersMoreControls(defaults) {
-            DetailGroup("raw", title: "RAW development") {
-                RawDevelopmentControls()
-                if let color = defaults.colorNoiseReduction {
-                    ParameterSlider(
-                        "Color noise", value: percent($model.colorNoiseReduction), in: 0 ... 100,
-                        step: 1, defaultValue: color * 100, fractionDigits: 0, unit: "%",
-                    )
-                    .help("Takes away the colored speckles of the sensor's noise.")
-                }
-                if let moire = defaults.moireReduction {
-                    ParameterSlider(
-                        "Moiré reduction", value: percent($model.moireReduction), in: 0 ... 100,
-                        step: 1, defaultValue: moire * 100, fractionDigits: 0, unit: "%",
-                    )
-                    .help("Takes away the colored ripples that fine patterns make on the sensor.")
+        if let defaults = model.rawDefaults, Self.offersAnything(defaults) {
+            InspectorSubheading("RAW development")
+            RawDevelopmentControls()
+            let more = [defaults.colorNoiseReduction, defaults.moireReduction].compactMap(\.self).count
+            if more > 0 {
+                GroupMore("raw", count: more) {
+                    if let color = defaults.colorNoiseReduction {
+                        ParameterSlider(
+                            "Color noise", value: percent($model.colorNoiseReduction), in: 0 ... 100,
+                            step: 1, defaultValue: color * 100, fractionDigits: 0, unit: "%",
+                        )
+                        .help("Takes away the colored speckles of the sensor's noise.")
+                    }
+                    if let moire = defaults.moireReduction {
+                        ParameterSlider(
+                            "Moiré reduction", value: percent($model.moireReduction), in: 0 ... 100,
+                            step: 1, defaultValue: moire * 100, fractionDigits: 0, unit: "%",
+                        )
+                        .help("Takes away the colored ripples that fine patterns make on the sensor.")
+                    }
                 }
             }
         }
     }
 }
 
-private struct DiffusionDetails: View {
+/// The diffusion filter past its strength and kind: the parts of its glow.
+struct DiffusionDetails: View {
+    static let count = 8
     @Binding var filter: DiffusionFilterSettings
 
     var body: some View {
@@ -118,63 +104,57 @@ private struct DiffusionDetails: View {
     }
 }
 
-/// The film's groups: the grain, the halation and scatter, the color separation.
-struct FilmDetails: View {
+/// The grain past its size: how soft it is and in how many layers it forms.
+struct GrainDetails: View {
+    static let count = 2
     @Binding var settings: DevelopSettings
 
     var body: some View {
-        let grainOff: LocalizedStringKey = "Off: switch Grain on in Film to shape it."
-        DetailGroup("grain", title: "Grain") {
-            if !settings.grainEnabled {
-                GroupNote(grainOff)
-            }
-            Group {
-                ParameterSlider("Grain softness", value: $settings.grainDetail.blur, in: 0 ... 3, defaultValue: 0.65, unit: "px")
-                    .help("Softens the grain: 0 is crisp, higher is smoother.")
-                ParameterSlider(
-                    "Grain layers", value: whole($settings.grainDetail.subLayers), in: 1 ... 4,
-                    step: 1, defaultValue: 1, fractionDigits: 0,
-                )
-                .help("In how many layers the grain forms: more layers make it finer and less regular.")
-            }
-            .governed(!settings.grainEnabled, reason: grainOff)
-        }
-        DetailGroup("halation", title: "Halation and scatter") { HalationDetails(settings: $settings) }
-        let separationOff: LocalizedStringKey = "Off: switch Color separation on to shape it."
-        DetailGroup("separation", title: "Color separation") {
+        Group {
+            ParameterSlider("Grain softness", value: $settings.grainDetail.blur, in: 0 ... 3, defaultValue: 0.65, unit: "px")
+                .help("Softens the grain: 0 is crisp, higher is smoother.")
             ParameterSlider(
-                "Color separation", value: $settings.couplersAmount, in: 0 ... 2,
-                defaultValue: 1, isOn: $settings.couplersEnabled,
+                "Grain layers", value: whole($settings.grainDetail.subLayers), in: 1 ... 4,
+                step: 1, defaultValue: 1, fractionDigits: 0,
             )
-            .help("How much the film's layers hold each other back as they develop (DIR couplers): purer colors and crisper edges.")
-            Group {
-                ParameterSlider(
-                    "Reach", value: $settings.couplersDetail.diffusionSize, in: 0 ... 100,
-                    step: 1, defaultValue: 20, fractionDigits: 0, unit: "µm",
-                )
-                .help("How far each layer holds back its neighbors: wider gives softer, larger halos of color at the edges.")
-                ParameterSlider(
-                    "Long reach", value: $settings.couplersDetail.diffusionTail, in: 0 ... 400,
-                    step: 5, defaultValue: 200, fractionDigits: 0, unit: "µm",
-                )
-                .help("The faint, far part of that reach.")
-                ParameterSlider("Weight of the long reach", value: $settings.couplersDetail.tailWeight, in: 0 ... 1, defaultValue: 0.06)
-                    .help("How much the far part counts against the near one.")
-            }
-            .governed(!settings.couplersEnabled, reason: separationOff)
+            .help("In how many layers the grain forms: more layers make it finer and less regular.")
         }
+        .governed(!settings.grainEnabled, reason: "Off: switch Grain on to shape it.")
     }
 }
 
-private struct HalationDetails: View {
+/// The color separation past its amount: how far each layer holds back its neighbors.
+struct SeparationDetails: View {
+    static let count = 3
+    @Binding var settings: DevelopSettings
+
+    var body: some View {
+        Group {
+            ParameterSlider(
+                "Reach", value: $settings.couplersDetail.diffusionSize, in: 0 ... 100,
+                step: 1, defaultValue: 20, fractionDigits: 0, unit: "µm",
+            )
+            .help("How far each layer holds back its neighbors: wider gives softer, larger halos of color at the edges.")
+            ParameterSlider(
+                "Long reach", value: $settings.couplersDetail.diffusionTail, in: 0 ... 400,
+                step: 5, defaultValue: 200, fractionDigits: 0, unit: "µm",
+            )
+            .help("The faint, far part of that reach.")
+            ParameterSlider("Weight of the long reach", value: $settings.couplersDetail.tailWeight, in: 0 ... 1, defaultValue: 0.06)
+                .help("How much the far part counts against the near one.")
+        }
+        .governed(!settings.couplersEnabled, reason: "Off: switch Color separation on to shape it.")
+    }
+}
+
+/// The halation past its amount: its size, the scatter it carries, and its reflections.
+struct HalationDetails: View {
+    static let count = 6
     @Binding var settings: DevelopSettings
 
     var body: some View {
         // The engine applies the scatter inside the halation: one switch turns both off.
         let off: LocalizedStringKey = "Off with Halation: the film spreads light in one go, so the scatter stops too."
-        if !settings.halationEnabled {
-            GroupNote(off)
-        }
         Group {
             ParameterSlider(
                 "Halation size", value: $settings.halationDetail.halationScale, in: 0.1 ... 5, defaultValue: 1, unit: "×",
@@ -200,60 +180,51 @@ private struct HalationDetails: View {
     }
 }
 
-/// The print's groups: the pre-flash, the glare, the paper's curves rebuilt.
-struct PrintDetails: View {
+/// The pre-flash past its amount: its own filters.
+struct PreflashDetails: View {
+    static let count = 2
     @Binding var settings: DevelopSettings
 
     var body: some View {
-        let preflashOff: LocalizedStringKey = "Off: raise Pre-flash in Print to color it."
-        DetailGroup("preflash", title: "Pre-flash") {
+        Group {
             ParameterSlider(
-                "Pre-flash", value: percent($settings.preflashExposure), in: 0 ... 50,
-                step: 0.5, fractionDigits: 1, unit: "%",
+                "Pre-flash yellow filter", value: $settings.preflashYellowShift, in: -50 ... 50,
+                step: 1, fractionDigits: 0, showsSign: true, ends: SliderEnds("Yellower", "Bluer"),
             )
-            .help("A faint even exposure of the paper before the print: it softens the highlights and greys the whites. A few percent is a lot.")
-            Group {
-                ParameterSlider(
-                    "Pre-flash yellow filter", value: $settings.preflashYellowShift, in: -50 ... 50,
-                    step: 1, fractionDigits: 0, showsSign: true, ends: SliderEnds("Yellower", "Bluer"),
-                )
-                .help("The yellow filter of the pre-flash alone: it colors the greyed whites.")
-                ParameterSlider(
-                    "Pre-flash magenta filter", value: $settings.preflashMagentaShift, in: -50 ... 50,
-                    step: 1, fractionDigits: 0, showsSign: true, ends: SliderEnds("More magenta", "Greener"),
-                )
-                .help("The magenta filter of the pre-flash alone.")
-            }
-            .governed(settings.preflashExposure == 0, reason: preflashOff)
-        }
-        DetailGroup("glare", title: "Glare") {
+            .help("The yellow filter of the pre-flash alone: it colors the greyed whites.")
             ParameterSlider(
-                "Glare", value: percent($settings.printGlare.percent), in: 0 ... 20, step: 0.5,
-                defaultValue: 3, fractionDigits: 1, isOn: $settings.printGlare.enabled, unit: "%",
+                "Pre-flash magenta filter", value: $settings.preflashMagentaShift, in: -50 ... 50,
+                step: 1, fractionDigits: 0, showsSign: true, ends: SliderEnds("More magenta", "Greener"),
             )
-            .help("Stray light in the enlarger and on the paper, which veils the shadows.")
-            Group {
-                ParameterSlider("Glare roughness", value: $settings.printGlare.roughness, in: 0 ... 2, defaultValue: 0.7)
-                    .help("How unevenly the stray light falls: higher is blotchier.")
-                ParameterSlider("Glare softness", value: $settings.printGlare.blur, in: 0 ... 5, defaultValue: 0.5, unit: "px")
-                    .help("How soft the stray light's edges are.")
-            }
-            .governed(!settings.printGlare.enabled, reason: "Off: switch Glare on to shape it.")
+            .help("The magenta filter of the pre-flash alone.")
         }
-        DetailGroup("curves", title: "Paper curves") { PrintCurvesDetails(curves: $settings.printCurves) }
+        .governed(settings.preflashExposure == 0, reason: "Off: raise Pre-flash to color it.")
     }
 }
 
-private struct PrintCurvesDetails: View {
+/// The glare past its amount: how uneven and how soft it falls.
+struct GlareDetails: View {
+    static let count = 2
+    @Binding var glare: GlareSettings
+
+    var body: some View {
+        Group {
+            ParameterSlider("Glare roughness", value: $glare.roughness, in: 0 ... 2, defaultValue: 0.7)
+                .help("How unevenly the stray light falls: higher is blotchier.")
+            ParameterSlider("Glare softness", value: $glare.blur, in: 0 ... 5, defaultValue: 0.5, unit: "px")
+                .help("How soft the stray light's edges are.")
+        }
+        .governed(!glare.enabled, reason: "Off: switch Glare on to shape it.")
+    }
+}
+
+/// The paper's curves past its contrast: each layer's, each color's, and a tired developer.
+struct PrintCurvesDetails: View {
+    static let count = 6
     @Binding var curves: PrintCurvesSettings
 
     var body: some View {
-        let off: LocalizedStringKey = "Off: switch on Rebuild the paper's curves to change them."
-        Toggle("Rebuild the paper's curves", isOn: $curves.enabled)
-            .help("Rebuilds the paper's response from its model, so its contrast can be changed below.")
         Group {
-            ParameterSlider("Paper contrast", value: $curves.gamma, in: 0.5 ... 2, defaultValue: 1, unit: "×")
-                .help("The paper's contrast as a whole, as a harder or softer grade would give.")
             ParameterSlider("Contrast of the fast layer", value: $curves.gammaFast, in: 0.5 ... 2, defaultValue: 1, unit: "×")
                 .help("The contrast of the paper's fast emulsion, which sets the lighter tones.")
             ParameterSlider("Contrast of the slow layer", value: $curves.gammaSlow, in: 0.5 ... 2, defaultValue: 1, unit: "×")
@@ -270,42 +241,41 @@ private struct PrintCurvesDetails: View {
             )
             .help("A tired developer: it flattens the deepest blacks of the print.")
         }
-        .governed(!curves.enabled, reason: off)
+        .governed(!curves.enabled, reason: "Off: switch Paper contrast on to rebuild the paper's curves.")
     }
 }
 
-/// The scan's groups: the scanner (the sharpening's radius, its blur, its white and black points)
-/// and, last, how colors enter the film and leave the scan.
-struct ScanDetails: View {
+/// The scanner past its sharpening: the sharpening's radius, its blur, its white and black points.
+struct ScannerDetails: View {
+    static let count = 4
     @Binding var settings: DevelopSettings
 
     var body: some View {
-        DetailGroup("scanner", title: "Scanner") {
-            ParameterSlider("Sharpening radius", value: $settings.sharpenRadius, in: 0 ... 3, defaultValue: 0.7, unit: "px")
-                .help("How wide the edges the sharpening finds: small for fine detail, larger for outlines.")
-            ParameterSlider("Scanner blur", value: $settings.scanner.lensBlur, in: 0 ... 5, unit: "px")
-                .help("Softens the scan, as a scanner's own lens would. 0 is sharp.")
-            // Each point has its switch on its own slider, as the grain and the halation have.
-            ParameterSlider(
-                "White point", value: percent($settings.scanner.whiteLevel), in: 50 ... 100,
-                step: 0.5, defaultValue: 98, fractionDigits: 1, isOn: $settings.scanner.correctsWhite, unit: "%",
-            )
-            .help("Makes the brightest tones of the scan pure white, from this level up: lower brightens the scan.")
-            ParameterSlider(
-                "Black point", value: percent($settings.scanner.blackLevel), in: 0 ... 50,
-                step: 0.5, defaultValue: 1, fractionDigits: 1, isOn: $settings.scanner.correctsBlack, unit: "%",
-            )
-            .help("Makes the deepest tones of the scan pure black, from this level down: higher deepens the shadows.")
-        }
-        DetailGroup("color", title: "Color (advanced)") { ColorDetails(color: $settings.color) }
+        ParameterSlider("Sharpening radius", value: $settings.sharpenRadius, in: 0 ... 3, defaultValue: 0.7, unit: "px")
+            .help("How wide the edges the sharpening finds: small for fine detail, larger for outlines.")
+        ParameterSlider("Scanner blur", value: $settings.scanner.lensBlur, in: 0 ... 5, unit: "px")
+            .help("Softens the scan, as a scanner's own lens would. 0 is sharp.")
+        // Each point has its switch on its own slider, as the grain and the halation have.
+        ParameterSlider(
+            "White point", value: percent($settings.scanner.whiteLevel), in: 50 ... 100,
+            step: 0.5, defaultValue: 98, fractionDigits: 1, isOn: $settings.scanner.correctsWhite, unit: "%",
+        )
+        .help("Makes the brightest tones of the scan pure white, from this level up: lower brightens the scan.")
+        ParameterSlider(
+            "Black point", value: percent($settings.scanner.blackLevel), in: 0 ... 50,
+            step: 0.5, defaultValue: 1, fractionDigits: 1, isOn: $settings.scanner.correctsBlack, unit: "%",
+        )
+        .help("Makes the deepest tones of the scan pure black, from this level down: higher deepens the shadows.")
     }
 }
 
-private struct ColorDetails: View {
+/// How colors enter the film and leave the scan: spektrafilm's color science, for the few who
+/// change it.
+struct ColorDetails: View {
+    static let count = 4
     @Binding var color: ColorSettings
 
     var body: some View {
-        GroupNote("Color science: the defaults are spektrafilm's own.")
         WindowPopUp(
             "Colors outside the screen", selection: $color.outputGamut,
             options: OutputGamutCompression.allCases.map { WindowPopUpOption($0, title: $0.title) },

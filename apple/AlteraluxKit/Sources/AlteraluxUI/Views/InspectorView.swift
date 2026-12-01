@@ -100,9 +100,7 @@ struct InspectorView: View {
                 SceneToneControls(tone: $model.settings.sceneTone)
                 WhiteBalanceControls()
                 LensControls(settings: $model.settings)
-            }
-            if showsShot {
-                ShotDetails(settings: $model.settings)
+                RawDevelopmentGroup()
             }
         case .film:
             InspectorSection(
@@ -110,9 +108,6 @@ struct InspectorView: View {
                 isModified: model.isModified(.film), reset: model.resetter(.film),
             ) {
                 FilmControls(settings: $model.settings, developmentTimes: model.filmDevelopmentTimes)
-            }
-            if showsFilm {
-                FilmDetails(settings: $model.settings)
             }
         case .print:
             InspectorSection(
@@ -124,9 +119,6 @@ struct InspectorView: View {
                     developmentTimes: model.printDevelopmentTimes,
                 )
             }
-            if showsPrint, !model.settings.scanFilm {
-                PrintDetails(settings: $model.settings)
-            }
         case .scan:
             InspectorSection(
                 "Scan", isExpanded: $showsScan, summary: summary.scan,
@@ -137,9 +129,13 @@ struct InspectorView: View {
                     step: 0.05, defaultValue: 0.7,
                 )
                 .help("How much the scanner sharpens the edges; 0 leaves the scan as soft as the film made it.")
-            }
-            if showsScan {
-                ScanDetails(settings: $model.settings)
+                GroupMore("scanner", count: ScannerDetails.count) {
+                    ScannerDetails(settings: $model.settings)
+                }
+                InspectorSubheading("Color (advanced)", note: "Color science: the defaults are spektrafilm's own.")
+                GroupMore("color", count: ColorDetails.count) {
+                    ColorDetails(color: $model.settings.color)
+                }
             }
         }
     }
@@ -210,11 +206,23 @@ private struct FilmControls: View {
             DevelopmentTimePicker("Development", time: $settings.filmDevelopmentTime, times: developmentTimes)
                 .help("Developed longer, the film gains contrast; shorter, it loses it.")
         }
+        // Each effect of the film: its main control with its switch, the rest past it (ADR 0029).
         ParameterSlider(
-            "Grain size", value: $settings.grainParticleArea, in: 0.05 ... 1,
+            "Grain", value: $settings.grainParticleArea, in: 0.05 ... 1,
             defaultValue: 0.2, isOn: $settings.grainEnabled, unit: "µm²",
         )
         .help("The size of the film's silver grains: larger is coarser and more visible.")
+        GroupMore("grain", count: GrainDetails.count) {
+            GrainDetails(settings: $settings)
+        }
+        ParameterSlider(
+            "Color separation", value: $settings.couplersAmount, in: 0 ... 2,
+            defaultValue: 1, isOn: $settings.couplersEnabled,
+        )
+        .help("How much the film's layers hold each other back as they develop (DIR couplers): purer colors and crisper edges.")
+        GroupMore("separation", count: SeparationDetails.count) {
+            SeparationDetails(settings: $settings)
+        }
     }
 }
 
@@ -267,6 +275,32 @@ private struct PrintControls: View {
             if !developmentTimes.isEmpty {
                 DevelopmentTimePicker("Paper development", time: $settings.printDevelopmentTime, times: developmentTimes)
                     .help("Developed longer, the paper gains contrast; shorter, it loses it.")
+            }
+            // Each effect of the print: its main control, with its switch where it has one, the
+            // rest past it (ADR 0029).
+            ParameterSlider(
+                "Pre-flash", value: percent($settings.preflashExposure), in: 0 ... 50,
+                step: 0.5, fractionDigits: 1, unit: "%",
+            )
+            .help("A faint even exposure of the paper before the print: it softens the highlights and greys the whites. A few percent is a lot.")
+            GroupMore("preflash", count: PreflashDetails.count) {
+                PreflashDetails(settings: $settings)
+            }
+            ParameterSlider(
+                "Glare", value: percent($settings.printGlare.percent), in: 0 ... 20, step: 0.5,
+                defaultValue: 3, fractionDigits: 1, isOn: $settings.printGlare.enabled, unit: "%",
+            )
+            .help("Stray light in the enlarger and on the paper, which veils the shadows.")
+            GroupMore("glare", count: GlareDetails.count) {
+                GlareDetails(glare: $settings.printGlare)
+            }
+            ParameterSlider(
+                "Paper contrast", value: $settings.printCurves.gamma, in: 0.5 ... 2,
+                defaultValue: 1, isOn: $settings.printCurves.enabled, unit: "×",
+            )
+            .help("The paper's contrast, as a harder or softer grade would give. Its switch rebuilds the paper's curves from its model so they can be changed.")
+            GroupMore("curves", count: PrintCurvesDetails.count) {
+                PrintCurvesDetails(curves: $settings.printCurves)
             }
         }
     }
