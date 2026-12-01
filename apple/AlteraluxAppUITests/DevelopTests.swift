@@ -12,19 +12,19 @@ final class DevelopTests: AppTestCase {
 
     func testBasicsAreAccessible() async throws {
         let app = try await developGrayCard()
-        try AccessibilityAudit.check(app)
+        try auditAccessibility(app)
     }
 
     func testLabIsAccessible() async throws {
         let app = try await developGrayCard()
         TestApp.control(Language.english.lab, in: app).click()
-        try AccessibilityAudit.check(app)
+        try auditAccessibility(app)
     }
 
     func testRecipesAreAccessible() async throws {
         let app = try await developGrayCard()
         TestApp.control(Language.english.recipes, in: app).click()
-        try AccessibilityAudit.check(app)
+        try auditAccessibility(app)
     }
 
     /// Each page of the inspector, open beside the photo at the window's smallest size.
@@ -32,11 +32,11 @@ final class DevelopTests: AppTestCase {
         for language in Language.all {
             let app = try await developGrayCard(in: language)
             LayoutAudit.shrinkWindow(app)
-            try LayoutAudit.check(app)
+            try auditLayout(app)
             TestApp.control(language.lab, in: app).click()
-            try LayoutAudit.check(app)
+            try auditLayout(app)
             TestApp.control(language.recipes, in: app).click()
-            try LayoutAudit.check(app)
+            try auditLayout(app)
         }
     }
 
@@ -45,8 +45,8 @@ final class DevelopTests: AppTestCase {
         LayoutAudit.shrinkWindow(app)
         app.typeKey("e", modifierFlags: .command)
         XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 10), "Export… showed no sheet.")
-        try AccessibilityAudit.check(app)
-        try LayoutAudit.check(app)
+        try auditAccessibility(app)
+        try auditLayout(app)
     }
 
     /// Several photos handed over at once are all opened, in the strip: only the first was

@@ -11,14 +11,14 @@ final class LibraryTests: AppTestCase {
 
     func testIsAccessible() async throws {
         let app = try await showFolder()
-        try AccessibilityAudit.check(app)
+        try auditAccessibility(app)
     }
 
     func testFitsTheSmallestWindow() async throws {
         for language in Language.all {
             let app = try await showFolder(in: language)
             LayoutAudit.shrinkWindow(app)
-            try LayoutAudit.check(app)
+            try auditLayout(app)
         }
     }
 
@@ -28,8 +28,8 @@ final class LibraryTests: AppTestCase {
             let app = try await showFolder(in: language)
             LayoutAudit.shrinkWindow(app)
             TestApp.waitForElement(labelStartingWith: "Picture 1.jpg", in: app).click()
-            try AccessibilityAudit.check(app)
-            try LayoutAudit.check(app)
+            try auditAccessibility(app)
+            try auditLayout(app)
         }
     }
 }

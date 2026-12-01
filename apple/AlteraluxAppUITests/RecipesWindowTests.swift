@@ -16,12 +16,12 @@ final class RecipesWindowTests: AppTestCase {
 
     func testIsAccessible() throws {
         let app = showRecipes()
-        try AccessibilityAudit.check(app)
+        try auditAccessibility(app)
     }
 
     func testFitsTheSmallestWindow() throws {
         let app = showRecipes()
         LayoutAudit.shrinkWindow(app)
-        try LayoutAudit.check(app)
+        try auditLayout(app)
     }
 }
