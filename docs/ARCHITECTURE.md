@@ -108,3 +108,4 @@ defaults, and unknown keys are errors.
 | [0025](adr/0025-the-grid-shows-a-photo-as-it-was-developed.md) | The grid shows a photo as it was developed | Accepted |
 | [0026](adr/0026-photos-opened-on-their-own-are-remembered.md) | Photos opened on their own are remembered | Accepted |
 | [0027](adr/0027-the-inspector-has-a-basics-page-and-a-lab-page.md) | The inspector has a Basics page and a Lab page | Accepted |
+| [0029](adr/0029-each-group-shows-its-main-control.md) | Each group shows its main control, the rest opens in place | Accepted |

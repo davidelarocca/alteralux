@@ -179,7 +179,10 @@ pull request per step, or per part of a long one; a merged branch is deleted.
      Lab the film, the print and the scan, chosen with a segmented control that stays in view.
      The halation stays with the lens in Basics (the user's word, again on 2026-12-01), and is
      called Halation in Italian too: the user looked for it by that name and did not recognize
-     "Alone".
+     "Alone". Done, the second ([ADR 0029](adr/0029-each-group-shows-its-main-control.md)): each
+     group shows its main control, with its switch where it can be turned off, and "N more
+     controls…" opens the rest in place (`MoreControls`); the closed group sections are gone and
+     the halation is whole with the lens.
 3. **Immediate editing.** Measured on 2026-11-20 (see above). Done: the viewer no longer builds
    mipmaps for every frame; while the settings change the preview is rendered at 1024 px, then at the
    size the viewer needs; `PreviewBudgetTests` keeps a preview update under 50 ms at 1024 px and under

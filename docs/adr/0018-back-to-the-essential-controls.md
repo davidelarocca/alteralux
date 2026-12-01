@@ -1,6 +1,6 @@
 # ADR-0018: The inspector goes back to the essential controls
 
-- Status: Accepted
+- Status: Accepted; its closed groups are replaced by [ADR 0029](0029-each-group-shows-its-main-control.md)
 - Date: 2026-11-23
 
 ## Context

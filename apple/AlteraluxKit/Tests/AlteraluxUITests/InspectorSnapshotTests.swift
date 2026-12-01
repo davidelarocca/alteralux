@@ -120,4 +120,55 @@ extension WindowedTests {
             } == [])
         }
     }
+
+    /// The line under a group's main control that opens its other controls in place.
+    @MainActor
+    struct MoreControlsSnapshots {
+        private let source = "\(components)/MoreControls.swift"
+
+        private func group(count: Int, isExpanded: Bool) -> some View {
+            Form {
+                Section {
+                    ParameterSlider("Glare", value: .constant(3), in: 0 ... 20, defaultValue: 3, isOn: .constant(true))
+                    MoreControls(count: count, isExpanded: .constant(isExpanded)) {
+                        ParameterSlider("Glare roughness", value: .constant(0.7), in: 0 ... 2, defaultValue: 0.7)
+                        if count > 1 {
+                            ParameterSlider("Glare softness", value: .constant(0.5), in: 0 ... 5, defaultValue: 0.5)
+                        }
+                    }
+                }
+            }
+            .formStyle(.grouped)
+        }
+
+        @Test func closedSaysHowManyThereAre() {
+            #expect(Snapshot.verify("MoreControls", sizes: ["320x160"], state: "closed", source: source) {
+                group(count: 2, isExpanded: false)
+            } == [])
+        }
+
+        @Test func oneMoreControl() {
+            #expect(Snapshot.verify("MoreControls", sizes: ["320x160"], state: "one", source: source) {
+                group(count: 1, isExpanded: false)
+            } == [])
+        }
+
+        @Test func openShowsThemAboveTheLine() {
+            #expect(Snapshot.verify("MoreControls", sizes: ["320x280"], state: "open", source: source) {
+                group(count: 2, isExpanded: true)
+            } == [])
+        }
+
+        @Test func disabled() {
+            #expect(Snapshot.verify("MoreControls", sizes: ["320x160"], state: "disabled", source: source) {
+                group(count: 2, isExpanded: false).disabled(true)
+            } == [])
+        }
+
+        @Test func rightToLeft() {
+            #expect(Snapshot.verify("MoreControls", sizes: ["320x160"], state: "closed", locale: "ar", source: source) {
+                group(count: 2, isExpanded: false)
+            } == [])
+        }
+    }
 }

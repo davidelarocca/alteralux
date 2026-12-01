@@ -6,8 +6,8 @@ import SwiftUI
 // exposure and the white balance are each a title with its "Auto" switch on the same row: on, the
 // mode takes care of it and nothing else is shown; off, the sliders appear under it (ADR 0020).
 
-/// The exposure: left to the camera's meter, or a slider. With the meter on, its method and a
-/// compensation are in the meter's own group, closed (`MeterDetails`).
+/// The exposure: left to the camera's meter, or a slider. The meter's method and a compensation of
+/// what it measured are past it, opened in place (`MeterDetails`).
 struct ExposureControls: View {
     @Environment(AppModel.self) private var model
 
@@ -25,6 +25,9 @@ struct ExposureControls: View {
                     ? "The lab compensates it at the print: it changes the negative, not the brightness." : nil,
             )
             .help("Brightens or darkens the photo before the film sees it, in stops.")
+        }
+        GroupMore("meter", count: 2) {
+            MeterDetails(settings: $model.settings)
         }
     }
 }
@@ -182,25 +185,38 @@ private struct CameraCorrectionLine: View {
     }
 }
 
-/// The lens: whether it is corrected, and the halation, the red glow the film adds around the
-/// lights the lens gathers. Nothing else of the lens is in the inspector (ADR 0018).
+/// The lens and what happens around it: whether it is corrected (its blur past it); the halation,
+/// the red glow the film adds around the lights the lens gathers, kept with the lens as the user
+/// asked (ADR 0018, ADR 0029); the diffusion filter in front of it. Each with its other controls
+/// past it, opened in place.
 struct LensControls: View {
     @Binding var settings: DevelopSettings
 
     var body: some View {
         InspectorSubheading("Lens")
         LensCorrectionToggle()
+        GroupMore("lens", count: 1) {
+            ParameterSlider("Lens blur", value: $settings.lensBlur, in: 0 ... 100, step: 1, fractionDigits: 0, unit: "µm")
+                .help("Blurs the image on the film, as a soft or vintage lens would. 0 is a sharp lens.")
+        }
         ParameterSlider(
             "Halation", value: $settings.halationAmount, in: 0 ... 3,
             step: 0.05, defaultValue: 1, isOn: $settings.halationEnabled,
         )
         .help("The red glow around bright lights, from light bouncing off the back of the film.")
+        GroupMore("halation", count: HalationDetails.count) {
+            HalationDetails(settings: $settings)
+        }
+        DiffusionControls(filter: $settings.diffusionFilter)
+        GroupMore("diffusion", count: DiffusionDetails.count) {
+            DiffusionDetails(filter: $settings.diffusionFilter)
+        }
     }
 }
 
 /// What Apple's RAW decoder does before the film, where it offers it for the photo's camera:
 /// highlight recovery and noise reduction, each starting from its own choice. The color noise and
-/// the moiré, which few photos need, are under "More shot adjustments".
+/// the moiré, which few photos need, are past them (`RawDevelopmentGroup`).
 struct RawDevelopmentControls: View {
     @Environment(AppModel.self) private var model
 
@@ -228,7 +244,7 @@ extension RawDevelopmentControls {
         defaults.highlightRecovery != nil || defaults.luminanceNoiseReduction != nil
     }
 
-    /// Whether the decoder offers any of the controls under "More shot adjustments".
+    /// Whether the decoder offers any of the controls past the ones in view.
     static func offersMoreControls(_ defaults: RawDecodingDefaults) -> Bool {
         defaults.colorNoiseReduction != nil || defaults.moireReduction != nil
     }
