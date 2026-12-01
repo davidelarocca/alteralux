@@ -22,7 +22,7 @@ or adding something the user creates or organizes.
 | Entity | Model | Destination (full page) | Opened by |
 |---|---|---|---|
 | | `File.swift:line` | `DetailView` (`File.swift:line`) or none | the navigation call, e.g. `router.open(.entity(id))` |
-| Recipe | `apple/AlteraluxKit/Sources/AlteraluxKit/Recipe.swift`, with the files it writes (`RecipeFiles.swift`) | the recipes window (`RecipesWindow`, `RecipesWindow.swift`), the recipe chosen in its list | Manage Recipes… in the Recipe menu, or the Window menu; the window shows the first recipe until another is chosen |
+| Recipe | `apple/AlteraluxKit/Sources/AlteraluxKit/Recipe.swift`, with the files it writes (`RecipeFiles.swift`) | the recipes window (`RecipesWindow`, `RecipesWindow.swift`), the recipe chosen in its list | Show in Recipes in a tile's menu on the inspector's Recipes page, which chooses that recipe; Manage Recipes… under the tiles, or the Window menu, which show the first recipe until another is chosen |
 | Photo | a file of a folder of the library, or one opened on its own outside them (`apple/AlteraluxKit/Sources/AlteraluxUI/Model/LibraryModel.swift`, `OpenedPhotos.swift`) | the develop screen (`DevelopScreen`, `MainScreen.swift`) | `AppModel.develop(_:)`: a double-click, Return, or Develop in its menu |
 
 ## Relations
@@ -36,7 +36,7 @@ One row per place an entity is displayed. ✓ = offered, — = missing (a gap), 
 
 | Entity | Where (`File.swift:line`) | Opens destination | Related entities reachable | Action set |
 |---|---|---|---|---|
-| Recipe | The toolbar's Recipe menu while developing (`RecipeMenu.swift`, from `MainScreen.swift`) | n/a | n/a (its film and paper are shown as text) | ✓ |
+| Recipe | A tile of the inspector's Recipes page while developing (`RecipesPage.swift`, from `InspectorView.swift`, shown by the toolbar's Recipes button): the photo on screen as the recipe would develop it, outlined for the recipe the photo has | ✓ Show in Recipes in its menu | n/a (its film and paper are shown as text) | ✓ a click gives it; Edit…, Duplicate…, Delete… in its menu; Save as New Recipe… under the tiles; Develop with: see Exceptions |
 | Recipe | The Recipe list of the library's selection bar (`LibrarySelectionBar.swift`) | n/a | n/a | Give only: see Exceptions |
 | Recipe | The Recipe submenu of a photo's menu in the library (`PhotoMenus.swift`) | n/a | n/a | Give only: see Exceptions |
 | Recipe | The list of `RecipesWindow` (`RecipesWindow.swift`) | ✓ a click shows its page | n/a (its film and paper are shown as text) | ✓ Edit, Duplicate and Delete in its page and its context menu; Give, Develop with and Save as New where the photos are, see Exceptions |
@@ -55,7 +55,7 @@ One row per place an entity is displayed. ✓ = offered, — = missing (a gap), 
 | Entity | Actions | Shared entry point |
 |---|---|---|
 | | Open, Rename, Delete, ... | the shared menu or command type, with its file |
-| Recipe | Give (to the photo on screen or to the selection: their adjustments change), Develop with (the selected photos, or the photos sent from the Finder: its files are written and the photos keep their adjustments), Save as New (the name, and the files it writes), Edit (name, format, size, file names, destination, each of the last four can be asked each time), Duplicate, Delete | `RecipeMenu` (`apple/AlteraluxKit/Sources/AlteraluxUI/Views/RecipeMenu.swift`): give and save from the menu; edit, duplicate and delete in `RecipesWindow` (`RecipesWindow.swift`), opened with Manage Recipes…, through `RecipeEditor`; developing from the library's selection bar and a photo's menu, through `AppModel.presentRecipeRun(_:)` |
+| Recipe | Give (to the photo on screen or to the selection: their adjustments change), Develop with (the selected photos, or the photos sent from the Finder: its files are written and the photos keep their adjustments), Save as New (the name, and the files it writes), Edit (name, format, size, file names, destination, each of the last four can be asked each time), Duplicate, Delete `RecipesPage` (`apple/AlteraluxKit/Sources/AlteraluxUI/Views/RecipesPage.swift`): give with a click on a tile and save under the tiles; edit, duplicate and delete in a tile's menu and in `RecipesWindow` (`RecipesWindow.swift`), through `RecipeEditor` and `RecipeManagement` (`RecipeManagement.swift`), the same sheet and question in both; developing from the library's selection bar and a photo's menu, through `AppModel.presentRecipeRun(_:)` |
 | Photo | Develop, Show in Finder, Open With, give a Recipe, Export, Develop with Recipe, Share, Move to, Copy to, Duplicate, Rename (one photo), Tags, Copy, Paste and Reset Adjustments, Rotate Left and Right, Discard or Take Back, Move to Trash; while developing, Crop and Straighten. The bar of the selection has Recipe, Export, Develop with, Move to, Copy to, Tag and Discard; the tile's menu has them all, with the number of photos in their titles when they act on several | `LibrarySelectionBar` and `LibraryPhotoMenu` (`apple/AlteraluxKit/Sources/AlteraluxUI/Views/PhotoMenus.swift`) in the library, `DevelopPhotoMenu` while developing and `StripPhotoMenu` on a thumbnail of the strip, in the same file |
 
 ## User-managed collections
@@ -71,12 +71,12 @@ Deliberate departures from the rules, so they are not reported again.
 
 | Where | Rule not applied | Why |
 |---|---|---|
-| Recipe, in the Recipe list of the library's selection bar and of a photo's menu | Save as New, Edit, Duplicate, Delete | The list gives a recipe to the selected photos; recipes are made from the toolbar's Recipe menu while developing, where there is a look on screen, and managed in `RecipesWindow` |
+| Recipe, in the Recipe list of the library's selection bar and of a photo's menu | Save as New, Edit, Duplicate, Delete | The list gives a recipe to the selected photos; recipes are made on the inspector's Recipes page while developing, where there is a look on screen, and managed there and in `RecipesWindow` |
 | Photo, in the strip's menu | Open With, Develop with Recipe, Move to, Copy to, Duplicate, Rename, Rotate Left and Right | The strip is where a series is developed: its menu has what is done to a photo meanwhile (decided with the user on 2026-11-25). What arranges the files, turning, and writing files with a recipe stay in the library, one step away in the toolbar; the frame of the photo on screen is turned in Crop and Straighten |
 | Recipes | Reorder | They are listed by name, like the films: an order of one's own waits for people to have many |
-| Recipe, in `RecipesWindow` | Give, Develop with, Save as New | They need photos: they are in the Recipe menu and in the library, where the photo or the selection is |
+| Recipe, in `RecipesWindow` | Give, Develop with, Save as New | They need photos: they are on the inspector's Recipes page and in the library, where the photo or the selection is |
 | Recipe, in the Develop with… list of the library's selection bar, a photo's menu, the sheet and the Finder's panel that develop with it | Give, Edit, Duplicate, Delete, opening its page | These develop photos with a recipe; what it leaves open is asked there, and the rest is changed in `RecipesWindow` |
-| Recipe, in the toolbar's Recipe menu while developing | Develop with | The photo on screen is exported with its own adjustments (Export…); developing with a recipe is for photos that keep theirs, from the library and the Finder |
+| Recipe, on the inspector's Recipes page while developing | Develop with | The photo on screen is exported with its own adjustments (Export…); developing with a recipe is for photos that keep theirs, from the library and the Finder |
 | Recipe, in the Shortcuts action | everything but Develop with | Shortcuts only chooses one, kept by id; recipes are made and changed in the app |
 | Photo, under Opened Photos | Move to, Duplicate, Rename, in the tile's menu and the selection bar | The sandbox lets the app read and write a photo opened on its own, not its folder: these need the folder (ADR 0026). Copy to a folder of the library and Move to Trash work |
 | Opened Photos | Reorder, Undo | They are shown by name or by the toolbar's order, as a folder's photos; forgetting one changes nothing on disk, and opening the photo again brings it back |

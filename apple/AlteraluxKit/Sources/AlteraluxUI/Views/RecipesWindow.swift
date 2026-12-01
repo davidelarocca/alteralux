@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The window of recipes: the recipes on the left, and on the right the one chosen, with its
 /// look and the files it writes. Changing, duplicating and deleting a recipe are here; a recipe
-/// is made from the look on screen, with the Recipe menu.
+/// is made from the look on screen, on the recipes' page of the adjustments.
 public struct RecipesWindow: View {
     /// The window's identifier, to open it.
     public static let id = "recipes"
@@ -43,9 +43,9 @@ struct RecipesScreen: View {
                         .lineLimit(1)
                 }
                 .contextMenu {
-                    Button("Edit…") { edit(recipe) }
-                    Button("Duplicate…") { duplicate(recipe) }
-                    Button("Delete…", role: .destructive) { recipeToDelete = recipe }
+                    RecipeMenuItems(
+                        edit: { edit(recipe) }, duplicate: { duplicate(recipe) }, delete: { recipeToDelete = recipe },
+                    )
                 }
             }
             .navigationSplitViewColumnWidth(
@@ -61,7 +61,7 @@ struct RecipesScreen: View {
                 ContentUnavailableView(
                     "No Recipes",
                     systemImage: "camera.filters",
-                    description: Text("Save the look of a photo as a recipe with the Recipe menu, while developing it."),
+                    description: Text("Save the look of a photo as a recipe on the Recipes page of the adjustments, while developing it."),
                 )
             }
         }
@@ -75,20 +75,13 @@ struct RecipesScreen: View {
                 selection = model.recipes.first?.id
             }
         }
-        .sheet(item: $editing) { draft in
-            RecipeEditor(draft: draft)
+        // A recipe asked for from elsewhere (a tile's Show in Recipes) is chosen.
+        .onChange(of: model.recipeToShow, initial: true) {
+            guard let shown = model.recipeToShow else { return }
+            selection = shown
+            model.recipeToShow = nil
         }
-        .confirmationDialog(
-            "Delete the recipe “\(recipeToDelete?.name ?? "")”?", isPresented: isDeleting,
-        ) {
-            Button("Delete", role: .destructive) {
-                guard let recipe = recipeToDelete else { return }
-                recipeToDelete = nil
-                Task { await model.delete(recipe) }
-            }
-        } message: {
-            Text("The photos that received it keep their adjustments, and the files it wrote stay where they are.")
-        }
+        .modifier(RecipeManagement(editing: $editing, deleting: $recipeToDelete))
     }
 
     /// The recipe chosen in the list, if it is still there.
@@ -105,17 +98,6 @@ struct RecipesScreen: View {
         let draft = RecipeDraft(recipe: model.copy(of: recipe), kind: .duplicate)
         copy = draft.recipe.id
         editing = draft
-    }
-
-    private var isDeleting: Binding<Bool> {
-        Binding(
-            get: { recipeToDelete != nil },
-            set: {
-                if !$0 {
-                    recipeToDelete = nil
-                }
-            },
-        )
     }
 }
 

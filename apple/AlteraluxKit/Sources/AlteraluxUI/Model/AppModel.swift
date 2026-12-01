@@ -156,6 +156,10 @@ public final class AppModel {
     @ObservationIgnored private var starting: Task<Void, Never>?
     /// The adjustments copied from a photo, to paste on others.
     var copiedAdjustments: DevelopSettings?
+    /// The lock beside the paper under the photo, which keeps the paper when the film changes.
+    let paperLock: PaperLock
+    /// The recipe the recipes' window shows when it opens or comes forward, until it does.
+    var recipeToShow: Recipe.ID?
     /// The settings the last call of `settingsDidChange` has seen.
     private var seenSettings = DevelopSettings()
 
@@ -201,6 +205,7 @@ public final class AppModel {
         )
         workflowsDirectory = isApp ? URL.applicationSupportDirectory.appending(path: "Workflows") : beside.appending(path: "workflows")
         writableFolders = LibraryFolders(storeURL: Self.writableFoldersStore(isApp: isApp, beside: beside))
+        paperLock = PaperLock(preferences: isApp ? .standard : nil)
         history.restore = { [weak self] item, settings in self?.restore(settings, to: item) }
         history.report = { [weak self] error in self?.alertMessage = error.localizedDescription }
     }

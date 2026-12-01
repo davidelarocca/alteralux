@@ -1,6 +1,6 @@
 # ADR-0027: The inspector has a Basics page and a Lab page
 
-- Status: Accepted
+- Status: Accepted; a third page, Recipes, and the film moved under the photo by [ADR 0030](0030-film-and-paper-under-the-photo-recipes-as-tiles.md)
 - Date: 2026-12-01
 
 ## Context

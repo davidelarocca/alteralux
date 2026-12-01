@@ -34,15 +34,28 @@ extension AppModel {
         return "\(film.displayName) → \(paper.displayName)"
     }
 
-    /// Chooses a film and applies what follows from it: slides are scanned
-    /// directly, negatives are printed on the paper their profile recommends,
-    /// and black and white negatives on a black and white print stock.
+    /// Chooses a film and applies what follows from it. While the paper can change, slides are
+    /// scanned directly, negatives are printed on the paper their profile recommends, and black
+    /// and white negatives on a black and white print stock. While the paper is kept (the lock
+    /// beside it), it stays, unless the film cannot be printed on it: a slide is still scanned
+    /// and a black and white negative still takes a black and white paper, and the paper kept
+    /// comes back with the next film that can be printed on it.
     func chooseFilm(_ id: String) {
+        let before = PaperChoice(of: settings)
         settings.filmID = id
         // A time chosen for another film may not be one this film was measured at.
         settings.filmDevelopmentTime = nil
-        settings.printDevelopmentTime = nil
         guard let film = selectedFilm else { return }
+        let photo = selection?.url
+        if paperLock.isClosed {
+            let wanted = paperLock.held[photo] ?? before
+            let given = paper(for: film, wanting: wanted)
+            paperLock.held[photo] = given == wanted ? nil : wanted
+            give(given)
+            return
+        }
+        paperLock.held[photo] = nil
+        settings.printDevelopmentTime = nil
         settings.scanFilm = film.isPositive
         if let target = film.targetPrint, papers.contains(where: { $0.id == target }) {
             settings.paperID = target
@@ -57,11 +70,55 @@ extension AppModel {
         }
     }
 
-    /// Chooses the paper the film is printed on, with its own middle development time.
+    /// What `film` is printed on while the paper is kept and `wanted` is the paper: that paper,
+    /// unless the film cannot be printed on it (see `chooseFilm(_:)`).
+    private func paper(for film: StockInfo, wanting wanted: PaperChoice) -> PaperChoice {
+        var given = wanted
+        // On a color paper a black and white negative prints orange (see above).
+        let printsOrange = film.isBlackAndWhite && !wanted.scansFilm
+            && papers.first(where: { $0.id == wanted.paperID })?.isBlackAndWhite != true
+        if film.isPositive {
+            // A slide is the picture itself: it is scanned.
+            given.scansFilm = true
+        } else if printsOrange, let blackAndWhitePaper = papers.first(where: \.isBlackAndWhite) {
+            given.paperID = blackAndWhitePaper.id
+        }
+        return given
+    }
+
+    /// Chooses the paper the film is printed on, by hand: the film is printed, not scanned
+    /// directly, and the paper starts from its own middle development time. While the paper is
+    /// kept, it is the paper kept from now on.
     func choosePaper(_ id: String) {
-        guard id != settings.paperID else { return }
-        settings.paperID = id
-        settings.printDevelopmentTime = nil
+        paperLock.held[selection?.url] = nil
+        give(PaperChoice(scansFilm: false, paperID: id))
+    }
+
+    /// Scans the film directly, without a print: "None" in the list of the papers. The paper
+    /// stays chosen for when the film is printed again.
+    func scanFilmDirectly() {
+        paperLock.held[selection?.url] = nil
+        give(PaperChoice(scansFilm: true, paperID: settings.paperID))
+    }
+
+    /// Prints the photo on `choice`; another paper starts from its own middle development time.
+    private func give(_ choice: PaperChoice) {
+        guard choice != PaperChoice(of: settings) else { return }
+        if choice.paperID != settings.paperID {
+            settings.printDevelopmentTime = nil
+        }
+        settings.paperID = choice.paperID
+        settings.scanFilm = choice.scansFilm
+    }
+
+    /// The papers as their list shows them: by kind, each kind's papers by name.
+    var paperGroups: [PaperGroup] {
+        PaperKind.allCases.compactMap { kind in
+            let members = papers
+                .filter { PaperKind(of: $0) == kind }
+                .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+            return members.isEmpty ? nil : PaperGroup(kind: kind, papers: members)
+        }
     }
 
     /// The development times the selected film was measured at, when it is more than one.

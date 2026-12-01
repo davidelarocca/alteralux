@@ -18,9 +18,6 @@ public struct GalleryView: View {
                 ParameterSlider("Yellow filter", value: $filter, in: -50 ... 50, step: 1, fractionDigits: 0, showsSign: true)
                 ParameterSlider("Grain", value: $grain, in: 0.05 ... 1, defaultValue: 0.2, isOn: $grainIsOn)
             }
-            Section("HeadingButton") {
-                HeadingButton(caption: Text("Film · color negative · ISO 400"), title: "Kodak Portra 400") {}
-            }
             InspectorSection("InspectorSection", isExpanded: $showsSection, summary: "+0.3 · 35 mm") {
                 ParameterSlider("Exposure", value: $exposure, in: -5 ... 5, step: 0.1, fractionDigits: 1, showsSign: true)
             }

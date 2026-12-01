@@ -59,9 +59,8 @@ click) are the system's and open at the pointer: they are the one exception.
 |---|---|---|---|---|
 | `ExportSheet` | Main window, Export, and Export… in the menu of a thumbnail of the strip; Library, Export… of the selection's bar | sheet | 420 wide | fits inside the 900 pt window |
 | Filter and Sort | Library, the trailing side of the toolbar | system menu, no submenus (`WindowMenuButton`) | system | under the button, moved toward the leading side to stay inside the window (measured at 900 pt) |
-| `RecipeMenu` | Main window, the toolbar's Recipe button | system menu, no submenus (`WindowMenuButton`) | system | under the button, moved toward the leading side to stay inside the window |
-| `RecipesWindow` | `RecipeMenu`, Manage Recipes…; the Window menu | a window of its own | 780x640, down to 640x480 | on screen, where the system opens a new window |
-| `RecipeEditor` | `RecipeMenu`, Save as New Recipe…, on the main window; `RecipesWindow`, Edit… and Duplicate… | sheet (`FormSheet`): the name and the files, in a line with Edit… for a new recipe | 420 wide | fits inside the 900 pt and the 640 pt windows; its form scrolls when the files are open |
+| `RecipesWindow` | Main window, the inspector's Recipes page: Manage Recipes…, and Show in Recipes in a tile's menu; the Window menu | a window of its own | 780x640, down to 640x480 | on screen, where the system opens a new window |
+| `RecipeEditor` | Main window, the inspector's Recipes page: Save as New Recipe…, and Edit… and Duplicate… in a tile's menu; `RecipesWindow`, Edit… and Duplicate… | sheet (`FormSheet`): the name and the files, in a line with Edit… for a new recipe | 420 wide | fits inside the 900 pt and the 640 pt windows; its form scrolls when the files are open |
 | Format, Color profile, Size, File name, Destination of a recipe's files | `RecipeEditor` | system pop-up button (`WindowPopUp`) | system | moved inside the window where the system's would pass an edge |
 | The Finder's panel (`FinderPanel`: `FinderRecipeRun`) | The Finder's "Develop with alteralux…", when the recipes are several or the one there is leaves something open | a small floating panel of its own, drawn as a sheet (`FormSheet`), that does not bring the app forward | 420 wide | centered on the screen; the app's windows stay where they are, or closed |
 | "Develop N Photos" with no recipe, and what went wrong with photos from the Finder | The Finder's "Develop with alteralux…" | system alert, on its own | system | centered on the screen, without the app's window |
@@ -71,11 +70,12 @@ click) are the system's and open at the pointer: they are the one exception.
 | `NewTagSheet` | `LibraryPhotoMenu` and `StripPhotoMenu`, Tags, New Tag… | sheet (`FormSheet`): the name and the color | 420 wide | fits inside the 900 pt window |
 | New name of a photo | `LibraryPhotoMenu`, Rename… | system alert with a text field | system | centered in the window |
 | Moving photos to the Trash | `LibraryPhotoMenu` and `StripPhotoMenu`, Move to Trash | system confirmation dialog | system | centered in the window |
-| Deleting a recipe | `RecipesWindow`, Delete… | system confirmation dialog | system | centered in the window |
+| Deleting a recipe | `RecipesWindow`, Delete…; a tile of the inspector's Recipes page, Delete… in its menu | system confirmation dialog | system | centered in the window |
 | Files already exported | `ExportSheet`, Export when files of an earlier export are in the destination | system alert | system | centered in the window |
 | Folder panel | `ExportSheet`, Export with "Another folder…" | system open panel | system | separate window |
-| Paper, film format, development times | Main window, the inspector's pop-up buttons (`WindowPopUp`) | system pop-up menu | system | over the button as the system opens it; moved inside the window where it would pass the bottom or top edge (measured at 900 pt, the paper's menu with its last paper chosen) |
-| `FilmPicker` | Main window, the film heading of the inspector | popover | 300 wide, 420 to 640 tall: the inspector's height less 130 | opens under the heading, inside the window |
+| Film format, development times | Main window, the inspector's pop-up buttons (`WindowPopUp`) | system pop-up menu | system | over the button as the system opens it; moved inside the window where it would pass the bottom or top edge (measured at 900 pt with the paper's menu, when the paper was one of them) |
+| `FilmPicker` | Main window, the film's button in the bar under the photo (`MaterialsBar`) | popover | 300 wide, 420 to 640 tall: the room above the bar less 32 | opens above the button, its arrow moved along the button so that the list stays inside the bar (`MaterialsBar.anchor`): measured at 1200x833, the list from 8 pt past the window's leading edge, 640 tall |
+| `PaperPicker` | Main window, the paper's button in the bar under the photo (`MaterialsBar`) | popover | 300 wide, as tall as its rows (about 450) or as the room above the bar less 32 | opens above the button, as the films' list does: measured at 1200x833, inside the window |
 | Open panel | Main window, Open | system file importer | system | system |
 | Save panel | `ExportSheet`, Export | system save panel | system | separate window |
 | About panel | App menu | system About panel | system | separate window |
@@ -102,10 +102,15 @@ Deliberate departures from the rules above, with the reason.
   View and Window, so the row checks the window's sizes. A photo opens with the inspector closed; the
   sizes are those with it open, the narrowest the photo gets.
 - The panes of the main window have no rows of their own yet. `PhotoStage` and `FilmstripView` scroll or
-  scale their content and `InspectorView` is a scrolling `Form`: each takes any width, so
-  `LayoutContract.check` cannot measure them. What they hold is checked through the shared components:
+  scale their content, `InspectorView` is a scrolling `Form` and `RecipesPage` a scrolling grid of two
+  columns as wide as the inspector: each takes any width, so `LayoutContract.check` cannot measure them. What they hold is checked through the shared components:
   `ParameterSlider` has snapshots at 280 pt, the inspector's minimum width, with a long title too. The
   screenshots of the main window at Min and Default show the panes together, for review.
+- While a photo is developed and not cropped, `MaterialsBar` sits between the photo and the strip, about
+  40 points tall: the film's button, the lock and the paper's button, on its leading side. Where the
+  photo pane is narrow (580 pt at the window's Min with the inspector open) a button drops its caption,
+  then shortens the name (`ViewThatFits`). Its two lists open above their buttons inside the window
+  (see Presented UI).
 - While a photo is cropped, `CropControls` float over the bottom of the photo's surround, and the photo
   being cropped fits above them. Where the photo pane is too narrow for one row (the window's Min with
   the inspector open), the straightening takes a row of its own above the rest. Seen in the built app

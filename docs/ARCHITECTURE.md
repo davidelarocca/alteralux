@@ -110,3 +110,4 @@ defaults, and unknown keys are errors.
 | [0027](adr/0027-the-inspector-has-a-basics-page-and-a-lab-page.md) | The inspector has a Basics page and a Lab page | Accepted |
 | [0028](adr/0028-a-photos-undo-steps-are-kept-between-launches.md) | A photo's undo steps are kept between launches | Accepted |
 | [0029](adr/0029-each-group-shows-its-main-control.md) | Each group shows its main control, the rest opens in place | Accepted |
+| [0030](adr/0030-film-and-paper-under-the-photo-recipes-as-tiles.md) | The film and the paper are chosen under the photo, and the recipes are tiles | Accepted |
