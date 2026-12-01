@@ -5,7 +5,7 @@ A native macOS app for spectral simulation of analog film: a SwiftUI app around 
 ## Commands
 - First time in a clone or worktree (builds the Rust engine, generates the Xcode project): `scripts/bootstrap.sh`
 - Fast check (runs automatically before each turn ends): `scripts/verify.sh fast`
-- Full check (before merging a branch): `scripts/verify.sh full`
+- Full check (before merging a branch): `scripts/verify.sh full`. It builds the UI tests without running them: they take the screen for minutes, so CI runs them, and a Mac only when the user agrees: `VERIFY_UI_TESTS=1 scripts/verify.sh full` (ADR 0031)
 - Lint: `swiftlint lint --quiet`
 - Format: `swiftformat .`
 - Open in Xcode: `open apple/Alteralux.xcodeproj` (generated, not committed)

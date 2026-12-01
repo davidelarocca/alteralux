@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The Info.plist of the copy of the app the UI tests launch (ADR 0031); the rest is generated.
+
+  Launch Services hands a sandboxed caller's files, such as the UI test runner's, only to an app
+  that claims their type (kLSAppDoesNotClaimTypeErr otherwise), so the copy claims the photos the
+  app opens, and folders for the library. With the rank None it is never offered in the Finder's
+  Open With menu, nor chosen to open a file. No NSServices: it adds nothing to the Finder's menu.
+-->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Photo</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>None</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.camera-raw-image</string>
+				<string>public.tiff</string>
+				<string>public.jpeg</string>
+				<string>public.heic</string>
+				<string>public.png</string>
+				<string>com.ilm.openexr-image</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Folder</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>None</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.folder</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -15,6 +15,9 @@ Each entry: what goes wrong, how it shows, and what to do instead. Link the test
   die with SIGILL. CI builds it with `OPENBLAS_TARGET=GENERIC` and `OPENBLAS_DYNAMIC_ARCH=1`. macOS uses
   Accelerate and is not affected.
 - **`open -a` needs an absolute path to the app.** A relative path gives "Unable to find application".
+- **XcodeGen gives a target without `INFOPLIST_FILE` the Info.plist it finds in its sources.** The UI
+  tests' copy of the app shares the app's sources, and got the app's Info.plist, with the Finder's
+  entry and the document types, although its settings named none. It names its own.
 - **A stepped `Slider` draws a tick mark per step.** Round in the binding instead, as `ParameterSlider` does.
 - **Strings in package views are looked up in the app's string catalog.** A new string in `AlteraluxUI`
   or `DesignSystem` needs its entry in `apple/Alteralux/Resources/Localizable.xcstrings`, or it shows in
@@ -22,7 +25,20 @@ Each entry: what goes wrong, how it shows, and what to do instead. Link the test
 
 ## Data and tests
 
-- UI tests must never open the user's real data: they launch with the isolation arguments in `uiTests.isolation` (the tests rule of the setup says how).
+- **UI tests must never open the user's real data.** The Debug app has the user's bundle identifier,
+  so it shares their container (library, recipes, preferences), and `XCUIApplication.launch()` quits
+  their app when it is open. The UI tests launch a copy with an identifier of its own
+  (`AlteraluxUnderTest`, ADR 0031) through `TestApp.launchApp`, which passes `-AlteraluxUITests`; the
+  user's app launched with it quits at once. They take the screen while they run: on a Mac, only
+  when the user agrees (`VERIFY_UI_TESTS=1 scripts/verify.sh full`).
+- **XCUITest queries take predicates on attributes, not blocks.** They are evaluated in the app's
+  process: `NSPredicate(format: "elementType IN %@ AND label == %@", ...)`, never `NSPredicate { ... }`.
+- **On macOS a text's words are in its value, not its label.** A query on `label` never finds the title
+  of a `ContentUnavailableView`: `TestApp.waitForElement` looks at both.
+- **Launch Services hands a sandboxed caller's files only to an app that claims their type.** The UI
+  test runner is sandboxed: opening photos or a folder in an app that claims nothing fails with
+  `kLSAppDoesNotClaimTypeErr` (-10820). The tests' copy of the app claims them at the rank None, which
+  keeps it out of the Finder's Open With menu.
 - **Tests of the Swift packages use the real engine and the submodule's data.** They need the submodule
   checked out (`git submodule update --init`) and the engine built.
 - **Tests write only to the temporary folder.** The test charts are generated there and removed.

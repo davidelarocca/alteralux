@@ -15,8 +15,13 @@ Sizes are in points, `<width>x<height>`, or `<width>` alone when the height does
     more, or it never reaches Min. With a Max, it must not grow past it.
   - Measure the content without the window's frame: a minimum or fixed frame around a view hides content
     wider than the frame.
-- Not measured: truncated text, overlapping content, and where popovers and secondary windows open. Those are
-  checked in review, against the rows below.
+- In the running app, the UI tests (`apple/AlteraluxAppUITests`, ADR 0031) shrink each main window to its
+  Min and fail for an element cut by the edge of its window, sheet or popover outside a scroll view, and
+  for a text over another (`LayoutAudit.check`), in English and in Italian: the main window with nothing
+  open, the library with and without a selection, a photo with each page of the inspector, the export
+  sheet, the Recipes window. CI runs them.
+- Not measured: text truncated inside its own frame, and where popovers and secondary windows open. Those
+  are checked in review, against the rows below.
 
 ## Screens
 
@@ -105,7 +110,9 @@ Deliberate departures from the rules above, with the reason.
   scale their content, `InspectorView` is a scrolling `Form` and `RecipesPage` a scrolling grid of two
   columns as wide as the inspector: each takes any width, so `LayoutContract.check` cannot measure them. What they hold is checked through the shared components:
   `ParameterSlider` has snapshots at 280 pt, the inspector's minimum width, with a long title too. The
-  screenshots of the main window at Min and Default show the panes together, for review.
+  screenshots of the main window at Min and Default show the panes together, for review. In the running
+  app, the UI tests check the panes together at the window's Min, the inspector open on each of its
+  pages: nothing cut by the window's edge outside a scroll view, no text over another.
 - While a photo is developed and not cropped, `MaterialsBar` sits between the photo and the strip, about
   40 points tall: the film's button, the lock and the paper's button on its leading side, the zoom on its
   trailing side. Its two lists open above their buttons inside the window (see Presented UI).
