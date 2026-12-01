@@ -179,9 +179,12 @@ public final class AppModel {
                 : URL.temporaryDirectory.appending(path: "alteralux-edits-\(ProcessInfo.processInfo.processIdentifier)")
         )
         let store = EditStore(fallbackDirectory: edits)
-        history = EditHistory(store: store)
         // The library's own files: in the app's folders, or beside the edits for anything else.
         let isApp = dataDirectory == nil && editsDirectory == nil
+        // The steps of undo kept between launches (ADR 0028), in a folder of their own.
+        history = EditHistory(store: store, steps: EditStepsStore(
+            directory: isApp ? URL.applicationSupportDirectory.appending(path: "Undo") : URL(fileURLWithPath: edits.path + "-undo"),
+        ))
         let beside = URL(fileURLWithPath: edits.path + "-library", isDirectory: true)
         library = LibraryModel(
             storeURL: isApp

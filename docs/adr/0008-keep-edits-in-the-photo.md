@@ -1,6 +1,6 @@
 # ADR-0008: Keep a photo's adjustments in the photo itself
 
-- Status: Accepted
+- Status: Accepted; its line on undo between launches is replaced by [ADR 0028](0028-a-photos-undo-steps-are-kept-between-launches.md)
 - Date: 2026-11-20
 
 ## Context
@@ -40,7 +40,7 @@ and opened with `ditto`). It is lost on services and disks that do not carry ext
   Adjustments saved by a later format version are left alone: this version cannot read them, so it
   does not replace them, and keeps its own for that photo in the app's folder.
 - Undo and redo are the window's `UndoManager`: one step per change (a whole drag, a film chosen, a
-  reset), not per value. They are not kept between launches.
+  reset), not per value. They are not kept between launches (since ADR 0028, a photo's own steps are).
 
 - The "discarded" mark of the library is kept the same way (decided on 2026-11-20): an extended
   attribute of the photo, `io.github.davidelarocca.alteralux.discarded#S`, or a file in the app's
